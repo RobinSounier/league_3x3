@@ -1,1 +1,34 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap');
+
+body {
+    font-family: "Archivo Black", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+}
+@theme {
+    --color-blue: #007bff;
+    --color-blue-hover: #1447e6 ;
+
+    --animate-slideup: slide-up 1s ease-in-out;
+    --animate-slideup2: slide-up 0.5s ease-in-out;
+}
+
+@keyframes slide-up{
+    0% {
+        transform: translateY(25%);
+        opacity: 0;
+    }
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.title-h1{
+    @apply text-white text-3xl sm:text-4xl font-bold mb-6 tracking-tight
+}
+
+.main-button{
+    @apply w-full bg-blue-500 hover:bg-blue-700 text-black font-bold py-3.5 rounded-full transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]
+}

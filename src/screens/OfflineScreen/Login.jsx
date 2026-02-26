@@ -1,0 +1,132 @@
+import React, {useEffect, useState} from 'react';
+import {useAuthContext} from "../../contexts/AuthContext.jsx";
+import {Link, useNavigate} from "react-router-dom";
+import {API_ROOT, API_URL} from "../../constants/apiConstants.js";
+import axios from "axios";
+import ErrorMessage from "../../components/UI/ErrorMessage.jsx";
+import CustomInput from "../../components/UI/CustomInput.jsx";
+
+const Login = () => {
+
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [errorMessage, setErrorMessage] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
+    const [user, setUser] = useState(null);
+
+    const { signIn } = useAuthContext();
+
+    // on recupère le hook de navigation
+    const navigate = useNavigate();
+
+
+    useEffect(() => {
+        //si j'ai un utilisateur en session alors on le redirige sur "/" du router online
+        if (user) {
+            navigate("/");
+        }
+    }, [user, navigate]);
+
+
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setIsLoading(true);
+        setErrorMessage("");
+
+
+        try {
+
+            if (email === "" || password === "") {
+                setErrorMessage("Tous les champs doivent être remplis");
+                return;
+            }
+
+            const response = await axios.post(`${API_URL}/login_check`, {
+                username: email,
+                password,
+            })
+
+            if (response.data.success === false) {
+                setErrorMessage(response.data.message);
+            } else {
+                const loggedInUser = {
+                    token: response.data.token
+                };
+
+                // on appelle la méthode signIn de authContext pour enregistrer l'utilisateur
+                await signIn(response.data.token, loggedInUser);
+                setUser(loggedInUser);
+            }
+
+        } catch (error) {
+            console.log(`Erreur lors de la connexion: ${error}`);
+            setErrorMessage("Email et/ou mot de passe incorrect");
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+
+    return (
+        <div className="flex flex-col items-center justify-center w-full min-h-[70vh] px-4 sm:px-6 py-8">
+            <div className="w-full max-w-md animate-slideup2">
+                <div className="text-center mb-8">
+                    <h1 className="title-h1">Connectez vous</h1>
+                    <p className="text-gray-300 mt-2 text-sm">
+                        Accédez à votre bibliothèque musicale
+                    </p>
+                </div>
+
+                {/* formulaire */}
+                <form
+                    onSubmit={handleSubmit}
+                    className="w-full rounded-2xl bg-black/60 backdrop-blur-xl border border-white/10 p-8 sm:p-10 shadow-2xl shadow-black_05"
+                >
+                    <div className="space-y-1">
+                        <CustomInput
+                            label={"Saisir votre email"}
+                            type={"email"}
+                            placeholder="votre@email.com" // propriété optionnelle
+                            state={email}
+                            callable={(event) => setEmail(event.target.value)}
+                        />
+                        <CustomInput
+                            label={"Saisir votre mot de passe"}
+                            type={"password"}
+                            placeholder="********" // propriété optionnelle
+                            state={password}
+                            callable={(event) => setPassword(event.target.value)}
+                        />
+                    </div>
+
+                    {errorMessage && <ErrorMessage message={errorMessage} />}
+
+                    <div className="mt-8">
+                        {isLoading ? (
+                            <div className="flex justify-center py-2">
+                                load
+                            </div>
+                        ) : (
+                            <button className="main-button" type="submit">
+                                Se connecter
+                            </button>
+                        )}
+                    </div>
+
+                    <p className="mt-6 text-center text-gray-300 text-sm">
+                        Pas encore de compte ?{" "}
+                        <Link
+                            to={"/register"}
+                            className="text-blue font-semibold hover:text-blue-hover underline underline-offset-2 transition-colors"
+                        >
+                            Créer un compte
+                        </Link>
+                    </p>
+                </form>
+            </div>
+        </div>
+    );
+};
+
+export default Login;
