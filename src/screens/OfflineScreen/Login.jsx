@@ -6,6 +6,7 @@ import axios from "axios";
 import ErrorMessage from "../../components/UI/ErrorMessage.jsx";
 import CustomInput from "../../components/UI/CustomInput.jsx";
 import {FadeLoader} from "react-spinners";
+import ButtonLoader from "../../components/loader/ButtonLoader.jsx";
 
 const Login = () => {
 
@@ -108,7 +109,7 @@ const Login = () => {
                     <div className="mt-8">
                         {isLoading ? (
                             <div className="flex justify-center py-2">
-                                <FadeLoader color="#ffffff" />
+                                <ButtonLoader />
                             </div>
                         ) : (
                             <button className="main-button" type="submit">

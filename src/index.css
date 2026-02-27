@@ -32,3 +32,7 @@ body {
 .main-button{
     @apply w-full bg-blue-500 hover:bg-blue-700 text-black font-bold py-3.5 rounded-full transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]
 }
+
+.link-sidebar{
+    @apply text-white hover:bg-blue-700 hover:rounded-lg hover:translate-y-[1.02] hover:scale-[0.98]
+}

@@ -53,25 +53,24 @@ const AuthContextProvider = ({ children }) => {
     const [email, setEmail] = useState("");
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
+    const [roles, setRoles] = useState([]);          // ← ajouté
     const [token, setToken] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // ========================================
-    // Restaurer la session au montage
-    // ========================================
     useEffect(() => {
         const savedToken = localStorage.getItem("token");
         const savedUser = localStorage.getItem(USER_INFOS);
 
         if (savedToken && isTokenValid(savedToken) && savedUser) {
             const user = JSON.parse(savedUser);
+            const payload = decodeToken(savedToken);
             setToken(savedToken);
             setUserId(user.userId);
             setEmail(user.email);
             setFirstName(user.firstName);
             setLastName(user.lastName);
+            setRoles(payload?.roles ?? []);
         } else {
-            // Token expiré → on nettoie
             localStorage.removeItem("token");
             localStorage.removeItem(USER_INFOS);
         }
@@ -79,34 +78,23 @@ const AuthContextProvider = ({ children }) => {
         setLoading(false);
     }, []);
 
-    // ========================================
-    // signIn — Connexion
-    // ========================================
-    /**
-     * Connecte l'utilisateur et sauvegarde le JWT + infos user
-     * @param {string} receivedToken - JWT reçu de l'API
-     * @param {Object} user - { userId, email, firstName, lastName }
-     */
     const signIn = async (receivedToken, user) => {
         try {
-            // Sauvegarde du token
+            const payload = decodeToken(receivedToken);  // ← on décode le token
             localStorage.setItem("token", receivedToken);
             localStorage.setItem(USER_INFOS, JSON.stringify(user));
 
-            // Mise à jour des states
             setToken(receivedToken);
             setUserId(user.userId);
             setEmail(user.email);
             setFirstName(user.firstName);
             setLastName(user.lastName);
+            setRoles(payload?.roles ?? []);              // ← on set les roles
         } catch (error) {
             throw new Error(`Erreur lors de la connexion : ${error}`);
         }
     };
 
-    // ========================================
-    // signOut — Déconnexion
-    // ========================================
     const signOut = () => {
         try {
             localStorage.removeItem("token");
@@ -117,19 +105,18 @@ const AuthContextProvider = ({ children }) => {
             setEmail("");
             setFirstName("");
             setLastName("");
+            setRoles([]);                               // ← on vide les roles
         } catch (error) {
             throw new Error(`Erreur lors de la déconnexion : ${error}`);
         }
     };
 
-    // ========================================
-    // Value exposée au reste de l'app
-    // ========================================
     const value = {
         userId,
         email,
         firstName,
         lastName,
+        roles,                                          // ← exposé
         token,
         isAuthenticated: !!token,
         loading,
@@ -137,8 +124,7 @@ const AuthContextProvider = ({ children }) => {
         signOut,
     };
 
-    // Attendre la vérification du token avant de render
-    if (loading) return null; // ou un <Spinner />
+    if (loading) return null;
 
     return (
         <AuthContext.Provider value={value}>

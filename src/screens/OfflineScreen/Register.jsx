@@ -6,6 +6,7 @@ import axios from "axios";
 import CustomInput from "../../components/UI/CustomInput.jsx";
 import ErrorMessage from "../../components/UI/ErrorMessage.jsx";
 import { FadeLoader } from "react-spinners";
+import ButtonLoader from "../../components/loader/ButtonLoader.jsx";
 
 const Register = () => {
     const [email, setEmail] = useState('');
@@ -69,17 +70,14 @@ const Register = () => {
             }
 
             const token = response.data.token;
-            const userData = response.data.user;  // ← depuis la réponse API
+            const userData = response.data.user;
 
-            const loggedUser = {
+            await signIn(token, {
                 userId: userData.id,
                 email: userData.email,
                 firstName: userData.firstName,
                 lastName: userData.lastName,
-            }
-
-            localStorage.setItem('token', token);
-            await signIn(token, loggedUser);
+            });
 
             navigate('/');
 
@@ -154,7 +152,7 @@ const Register = () => {
                     <div className="mt-8">
                         {isLoading ? (
                             <div className='flex justify-center py-2'>
-                                <FadeLoader color="#ffffff" />
+                                <ButtonLoader />
                             </div>
                         ) : (
                             <button type="submit" className='main-button'>
