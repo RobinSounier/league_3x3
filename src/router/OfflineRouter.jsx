@@ -4,10 +4,11 @@ import ErrorPage from "../screens/ErrorScreens/ErrorPage.jsx";
 import Login from "../screens/OfflineScreen/Login.jsx";
 import Home from "../screens/OfflineScreen/Home.jsx";
 import Register from "../screens/OfflineScreen/Register.jsx";
+import HomeOffline from "../screens/OfflineScreen/HomeOffline.jsx";
 
 const OfflineRouter = createBrowserRouter([
     {
-        element: <App/>,
+        element: <HomeOffline/>,
         errorElement: <ErrorPage/>,
         children: [
             {

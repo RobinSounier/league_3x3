@@ -10,7 +10,8 @@ import { FiSettings } from "react-icons/fi";
 export const USER_INFOS = "userInfos";
 
 // Logo de l'application
-export const IMG_LOGO = `${IMAGE_URL}/imagedefond.jpg`
+export const IMG_FOND = `${IMAGE_URL}/imagedefond.jpg`
+export const IMG_LOGO = `${IMAGE_URL}/logo.png`
 
 
 

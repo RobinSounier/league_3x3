@@ -6,14 +6,7 @@ import {IMG_LOGO} from "./constants/AppConstants.js";
 const App = () => {
 
     return (
-        <div style={{
-            backgroundImage: `url(${IMG_LOGO})`,
-            height: '100vh',
-            width: '100vw',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat'
-        }} className={'w-screen'}>
+        <div>
             <Outlet />
         </div>
 

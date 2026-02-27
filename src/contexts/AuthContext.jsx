@@ -131,8 +131,8 @@ const AuthContextProvider = ({ children }) => {
         firstName,
         lastName,
         token,
-        isAuthenticated: !!token, // 👈 booléen pratique pour tes conditions
-        loading,                   // 👈 évite le flash de contenu au montage
+        isAuthenticated: !!token,
+        loading,
         signIn,
         signOut,
     };

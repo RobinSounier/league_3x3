@@ -5,6 +5,7 @@ import {API_ROOT, API_URL} from "../../constants/apiConstants.js";
 import axios from "axios";
 import ErrorMessage from "../../components/UI/ErrorMessage.jsx";
 import CustomInput from "../../components/UI/CustomInput.jsx";
+import {FadeLoader} from "react-spinners";
 
 const Login = () => {
 
@@ -54,6 +55,7 @@ const Login = () => {
                     token: response.data.token
                 };
 
+
                 // on appelle la méthode signIn de authContext pour enregistrer l'utilisateur
                 await signIn(response.data.token, loggedInUser);
                 setUser(loggedInUser);
@@ -68,13 +70,14 @@ const Login = () => {
     }
 
 
+
     return (
-        <div className="flex flex-col items-center justify-center w-full min-h-[70vh] px-4 sm:px-6 py-8">
+        <div className="flex flex-col items-center justify-center w-full min-h-[60vh] px-4 sm:px-6">
             <div className="w-full max-w-md animate-slideup2">
                 <div className="text-center mb-8">
                     <h1 className="title-h1">Connectez vous</h1>
                     <p className="text-gray-300 mt-2 text-sm">
-                        Accédez à votre bibliothèque musicale
+                        Accédez au meilleur tournois 3x3 de la région
                     </p>
                 </div>
 
@@ -105,7 +108,7 @@ const Login = () => {
                     <div className="mt-8">
                         {isLoading ? (
                             <div className="flex justify-center py-2">
-                                load
+                                <FadeLoader color="#ffffff" />
                             </div>
                         ) : (
                             <button className="main-button" type="submit">
