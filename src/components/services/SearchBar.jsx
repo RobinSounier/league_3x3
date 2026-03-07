@@ -4,6 +4,7 @@ import {fetchSearch} from "../../store/tournament/tournamentSlice.jsx";
 import {BiSearch} from "react-icons/bi";
 import {FaSearch} from "react-icons/fa";
 import PageLoader from "../loader/PageLoader.jsx";
+import SearchView from "../UI/SearchView.jsx";
 
 const SearchBar = () => {
 
@@ -56,7 +57,7 @@ const SearchBar = () => {
                 </form>
                 <p className="text-red-500 text-base w-full">{errorMessage}</p>
             </div>
-            {loading ? <PageLoader/> : console.log(searchTeam)}
+            {loading ? <PageLoader/> : <SearchView word={searchWord} />}
         </>
     );
 };

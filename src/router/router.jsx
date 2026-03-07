@@ -1,0 +1,87 @@
+import { createBrowserRouter, Navigate, Outlet } from "react-router-dom";
+import { useAuthContext } from "../contexts/AuthContext.jsx";
+import App from "../App.jsx";
+import ErrorPage from "../screens/ErrorScreens/ErrorPage.jsx";
+import Login from "../screens/OfflineScreen/Login.jsx";
+import Register from "../screens/OfflineScreen/Register.jsx";
+import Home from "../screens/OnlineScreen/Home.jsx";
+import Search from "../screens/OnlineScreen/Search.jsx";
+import Tournament from "../screens/OnlineScreen/Tournament.jsx";
+import MyRegistration from "../screens/OnlineScreen/MyRegistration.jsx";
+import CreateTournament from "../screens/OnlineScreen/CreateTournament.jsx";
+import Club from "../screens/OnlineScreen/Club.jsx";
+import MyClub from "../screens/OnlineScreen/MyClub.jsx";
+import TournamentsMap from "../screens/OnlineScreen/TournamentsMap.jsx";
+import PageLoader from "../components/loader/PageLoader.jsx";
+
+// Route protégée - authentification
+const PrivateRoute = () => {
+    const { isAuthenticated, loading } = useAuthContext();
+    if (loading) return <PageLoader />;
+    return isAuthenticated ? <Outlet /> : <Navigate to="/" replace />;
+};
+
+// Route protégée - président/admin seulement
+const PresidentRoute = () => {
+    const { roles } = useAuthContext();
+    const isPresident = roles?.includes('ROLE_PRESIDENT') || roles?.includes('ROLE_ADMIN');
+    return isPresident ? <Outlet /> : <Navigate to="/" replace />;
+};
+
+// Route publique - redirige si déjà connecté
+const PublicRoute = () => {
+    const { isAuthenticated, loading } = useAuthContext();
+    if (loading) return <PageLoader />;
+    return isAuthenticated ? <Navigate to="/home" replace /> : <Outlet />;
+};
+
+const router = createBrowserRouter([
+    // Routes publiques
+    {
+        element: <PublicRoute />,
+        children: [
+            {
+                element: <App />,
+                errorElement: <ErrorPage />,
+                children: [
+                    { path: "/", element: <Home /> },
+                    {path: "/login", element: <Login /> },
+                    { path: "/register", element: <Register /> },
+                ]
+            }
+        ]
+    },
+
+    // Routes privées
+    {
+        element: <PrivateRoute />,
+        errorElement: <ErrorPage />,
+        children: [
+            {
+                element: <App />,
+                children: [
+                    { path: "/home", element: <Home /> },
+                    { path: "/search", element: <Search /> },
+                    { path: "/competitions", element: <Tournament /> },
+                    { path: "/competitions/registration", element: <MyRegistration /> },
+                    { path: "/club", element: <Club /> },
+                    { path: "/MyClub", element: <MyClub /> },
+                    { path: "/tournament-map", element: <TournamentsMap /> },
+
+                    // Routes président seulement
+                    {
+                        element: <PresidentRoute />,
+                        children: [
+                            { path: "/competitions/new", element: <CreateTournament /> },
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+
+    // Catch all
+    { path: "*", element: <Navigate to="/" replace /> }
+]);
+
+export default router;

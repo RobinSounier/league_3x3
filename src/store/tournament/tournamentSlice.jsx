@@ -67,7 +67,7 @@ export const fetchSearch = (search) => async (dispatch) => {
         dispatch(setLoading(true));
         const token = localStorage.getItem('token');
 
-        const responseTournament = await axios.get(`${API_URL}/tournaments?page=1&name=${search}&city=${search}`, {
+        const responseTournament = await axios.get(`${API_URL}/tournaments?page=1&name=${search}`, {
             params: {
                 page: 1,
                 'status[]': ['ouvert', 'valide']
@@ -77,13 +77,13 @@ export const fetchSearch = (search) => async (dispatch) => {
             }
         });
 
-        const responseClub = await axios.get(`${API_URL}/clubs?page=1&name=${search}&city=${search}`, {
+        const responseClub = await axios.get(`${API_URL}/clubs?page=1&name=${search}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
         });
 
-        const responsePlayer = await axios.get(`${API_URL}/users?page=1&search=${search}`, {
+        const responsePlayer = await axios.get(`${API_URL}/users?page=1&&firstName=${search}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

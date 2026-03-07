@@ -5,14 +5,15 @@ import {IMG_LOGO} from "./constants/AppConstants.js";
 import SideBar from "./components/UI/SideBar.jsx";
 
 const App = () => {
-
     return (
-        <div className="relative flex">
+        <div className="flex h-screen overflow-hidden">
             <SideBar />
-            <Outlet />
+            <div className="flex-1 overflow-y-auto">
+                <Outlet />
+            </div>
         </div>
-
     );
 };
 
 export default App;
+

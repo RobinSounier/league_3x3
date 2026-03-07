@@ -13,7 +13,7 @@ const Search = () => {
 
     return (
         <div>
-            <Header p={'Recherche'} h1={'Recherche'} />
+            <Header p={'Accueil'} h1={'Recherche'} />
             <SearchBar />
         </div>
     );

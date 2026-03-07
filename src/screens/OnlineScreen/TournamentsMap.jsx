@@ -24,7 +24,7 @@ const TournamentsMap = () => {
 
     return (
         loading ? <PageLoader /> :
-            <div className="flex flex-col h-screen w-screen bg-[#050505]">
+            <div className="flex flex-col h-screen w-[calc(100vw-224px)] bg-[#050505]">
 
                 {/* Header */}
                 <div className="px-8 py-5 border-b border-white/10 flex items-center gap-4">
