@@ -39,29 +39,39 @@ const Login = () => {
 
 
         try {
-
             if (email === "" || password === "") {
                 setErrorMessage("Tous les champs doivent être remplis");
                 return;
             }
 
+            // 1. Login → récupère le token
             const response = await axios.post(`${API_URL}/login_check`, {
                 username: email,
                 password,
-            })
+            });
 
             if (response.data.success === false) {
                 setErrorMessage(response.data.message);
-            } else {
-                const loggedInUser = {
-                    token: response.data.token
-                };
-
-
-                // on appelle la méthode signIn de authContext pour enregistrer l'utilisateur
-                await signIn(response.data.token, loggedInUser);
-                setUser(loggedInUser);
+                return;
             }
+
+            const token = response.data.token;
+
+            // 2. Récupère les infos complètes de l'user avec le token
+            const userResponse = await axios.get(`${API_URL}/me`, {  // ← change la route si besoin
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            const loggedInUser = {
+                userId: userResponse.data.id,
+                email: userResponse.data.email,
+                firstName: userResponse.data.firstName,
+                lastName: userResponse.data.lastName,
+            };
+
+            // 3. Sauvegarde dans le contexte + localStorage
+            await signIn(token, loggedInUser);
+            setUser(loggedInUser);
 
         } catch (error) {
             console.log(`Erreur lors de la connexion: ${error}`);

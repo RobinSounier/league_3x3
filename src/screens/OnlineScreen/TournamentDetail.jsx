@@ -1,35 +1,84 @@
-import React, {useEffect} from 'react';
-import {useParams} from "react-router-dom";
-import Header from "../../components/UI/Header.jsx";
-import {useDispatch, useSelector} from "react-redux";
-import {fetchTournamentDetails} from "../../store/tournament/tournamentSlice.jsx";
-import PageLoader from "../../components/loader/PageLoader.jsx";
+import React, { useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchTournamentDetails } from '../../store/tournament/tournamentSlice.jsx';
+import Header from '../../components/UI/Header.jsx';
+import { Marker } from 'react-leaflet';
+import Map from '../../components/Map/Map.jsx';
+import PopUp from '../../components/Map/PopUp.jsx';
+import PageLoader from '../../components/loader/PageLoader.jsx';
+import TournamentInfo from '../../components/tournament/TournamentInfo.jsx';
+import TournamentRegistrations from '../../components/tournament/TournamentRegistrations.jsx';
 
 const TournamentDetail = () => {
-
     const dispatch = useDispatch();
+    const { id } = useParams();
 
-    //hook pour recupere les parametre passer dans l'url
-    const params = useParams();
-
-    const {id} = params;
+    const { loading, tournamentDetails } = useSelector((state) => state.tournament);
 
     useEffect(() => {
         dispatch(fetchTournamentDetails(id));
     }, [dispatch, id]);
 
-    const { loading, tournamentDetails } = useSelector((state) => state.tournament);
+    if (loading) return <PageLoader />;
+    if (!tournamentDetails || !tournamentDetails.name) return null;
 
-    if (loading) {
-        return <PageLoader />;
-    }
-
-
-
-    console.log(tournamentDetails)
     return (
-        <div>
-            <Header p={"Compétition"} h1={tournamentDetails?.name} />
+        <div className="min-h-screen bg-zinc-950">
+            <Header p="Compétition" h1={tournamentDetails.name} />
+
+            <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
+
+                {/* Layout 2 colonnes sur desktop */}
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+
+                    {/* Colonne gauche — infos */}
+                    <div className="lg:col-span-2">
+                        <TournamentInfo tournament={tournamentDetails} />
+                    </div>
+
+                    {/* Colonne droite — carte + équipes */}
+                    <div className="lg:col-span-3 space-y-6">
+
+                        {/* Carte */}
+                        {tournamentDetails.latitude && tournamentDetails.longitude && (
+                            <div className="bg-zinc-900 rounded-2xl overflow-hidden border border-zinc-800">
+                                <div className="px-5 pt-4 pb-2 flex items-center gap-2">
+                                    <span className="text-orange-400">📍</span>
+                                    <span className="text-zinc-100 font-bold text-sm uppercase tracking-wider">Localisation</span>
+                                </div>
+                                <div className="px-5 pb-3">
+                                    <p className="text-zinc-400 text-sm">{tournamentDetails.address}, {tournamentDetails.city}</p>
+                                </div>
+                                <div className="h-56 w-full">
+                                    <Map
+                                        latitude={tournamentDetails.latitude}
+                                        longitude={tournamentDetails.longitude}
+                                        zoom={15}
+                                        scroll={false}
+                                        height="100%"
+                                        width="100%"
+                                    >
+                                        <Marker position={[tournamentDetails.latitude, tournamentDetails.longitude]}>
+                                            <PopUp text={`
+                                                <div style="font-family: system-ui;">
+                                                    <div style="font-weight: 700; font-size: 13px; margin-bottom: 4px;">${tournamentDetails.name}</div>
+                                                    <div style="font-size: 12px; color: #64748b;">${tournamentDetails.address}, ${tournamentDetails.city}</div>
+                                                </div>
+                                            `} />
+                                        </Marker>
+                                    </Map>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Équipes inscrites */}
+                        <TournamentRegistrations
+                            registrationIds={tournamentDetails.tournamentRegistrations ?? []}
+                        />
+                    </div>
+                </div>
+            </div>
         </div>
     );
 };

@@ -80,7 +80,7 @@ const AuthContextProvider = ({ children }) => {
 
     const signIn = async (receivedToken, user) => {
         try {
-            const payload = decodeToken(receivedToken);  // ← on décode le token
+            const payload = decodeToken(receivedToken);
             localStorage.setItem("token", receivedToken);
             localStorage.setItem(USER_INFOS, JSON.stringify(user));
 
@@ -89,7 +89,7 @@ const AuthContextProvider = ({ children }) => {
             setEmail(user.email);
             setFirstName(user.firstName);
             setLastName(user.lastName);
-            setRoles(payload?.roles ?? []);              // ← on set les roles
+            setRoles(payload?.roles ?? []);
         } catch (error) {
             throw new Error(`Erreur lors de la connexion : ${error}`);
         }
@@ -105,7 +105,7 @@ const AuthContextProvider = ({ children }) => {
             setEmail("");
             setFirstName("");
             setLastName("");
-            setRoles([]);                               // ← on vide les roles
+            setRoles([]);
         } catch (error) {
             throw new Error(`Erreur lors de la déconnexion : ${error}`);
         }
@@ -116,7 +116,7 @@ const AuthContextProvider = ({ children }) => {
         email,
         firstName,
         lastName,
-        roles,                                          // ← exposé
+        roles,
         token,
         isAuthenticated: !!token,
         loading,
