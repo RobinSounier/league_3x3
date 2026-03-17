@@ -3,24 +3,23 @@ import { Marker } from "react-leaflet";
 import Map from "../../components/Map/Map.jsx";
 import PopUp from "../../components/Map/PopUp.jsx";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchTournamentDetails } from "../../store/tournament/tournamentSlice.jsx";
+import { fetchTournamentOpen } from "../../store/tournament/tournamentSlice.jsx";
 import PageLoader from "../../components/loader/PageLoader.jsx";
+import {Link} from "react-router-dom";
 
 
 const TournamentsMap = () => {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        dispatch(fetchTournamentDetails());
+        dispatch(fetchTournamentOpen());
     }, [dispatch]);
 
-    const { loading, tournamentDetails } = useSelector((state) => state.tournament);
+    const { loading, tournament } = useSelector((state) => state.tournament);
 
 
 
 
-
-    console.log(tournamentDetails);
 
     return (
         loading ? <PageLoader /> :
@@ -38,7 +37,7 @@ const TournamentsMap = () => {
                         </h1>
                     </div>
                     <div className="ml-auto text-xs text-white/30 uppercase tracking-widest">
-                        {tournamentDetails?.length || 0} tournoi{tournamentDetails?.length > 1 ? 's' : ''}
+                        {tournament?.length || 0} tournoi{tournament?.length > 1 ? 's' : ''}
                     </div>
                 </div>
 
@@ -52,23 +51,25 @@ const TournamentsMap = () => {
                         longitude={2.136333}
                         scroll={true}
                     >
-                        {tournamentDetails && tournamentDetails.map(item => (
+                        {tournament && tournament.map(item => (
                             <Marker key={item.id} position={[item.latitude, item.longitude]}>
-                                <PopUp text={`
-                                    <div style="font-family: system-ui; min-width: 200px;">
-                                        <div style="font-weight: 700; font-size: 14px; color: #0f172a; margin-bottom: 8px; line-height: 1.3;">
-                                            ${item.name}
+                                <Link to={`/competitions/${item.id}`}>
+                                    <PopUp text={`
+                                        <div style="font-family: system-ui; min-width: 200px;">
+                                            <div style="font-weight: 700; font-size: 14px; color: #0f172a; margin-bottom: 8px; line-height: 1.3;">
+                                                ${item.name}
+                                            </div>
+                                            <div style="display: flex; flex-direction: column; gap: 4px;">
+                                                <span style="font-size: 12px; color: #64748b;">📍 ${item.city}</span>
+                                                <span style="font-size: 12px; color: #64748b;">📅 ${new Date(item.startDate).toLocaleDateString('fr-FR')}</span>
+                                                <span style="font-size: 12px; color: #64748b;">
+                                                    ${item.description}
+                                                </span>                                          
+                                                <button class="bg-blue cursor-pointer p-3 border-2 border-blue-black rounded-lg font-bold">Accéder a la page du tournois</button>
+                                            </div>
                                         </div>
-                                        <div style="display: flex; flex-direction: column; gap: 4px;">
-                                            <span style="font-size: 12px; color: #64748b;">📍 ${item.city}</span>
-                                            <span style="font-size: 12px; color: #64748b;">📅 ${new Date(item.startDate).toLocaleDateString('fr-FR')}</span>
-                                            <span style="font-size: 12px; color: #64748b;">
-                                                ${item.description}
-                                            </span>
-                                            <button class="bg-blue cursor-pointer p-3 border-2 border-blue-black rounded-lg font-bold">Accéder a la page du tournois</button>
-                                        </div>
-                                    </div>
-                                `} />
+                                    `}/>
+                                </Link>
                             </Marker>
                         ))}
                     </Map>

@@ -7,7 +7,8 @@ const tournamentSlice = createSlice({
     name: "tournament",
     initialState: {
         loading: false,
-        tournamentDetails: [],
+        tournament: [],
+        tournamentDetails: {},
         searchTournament: [],
         searchClub: [],
         searchPlayer: [],
@@ -17,8 +18,11 @@ const tournamentSlice = createSlice({
         setLoading(state, action) {
             state.loading = action.payload;
         },
+        setTournament(state, action) {
+            state.tournament = action.payload.member;
+        },
         setTournamentDetails(state, action) {
-            state.tournamentDetails = action.payload.member;
+            state.tournamentDetails = action.payload.member[0];
         },
         setSearchClub(state, action) {
             state.searchClub = action.payload;
@@ -35,9 +39,9 @@ const tournamentSlice = createSlice({
     }
 })
 
-export const { setLoading, setTournamentDetails, setSearchClub, setSearchPlayer, setSearchTeam, setSearchTournament} = tournamentSlice.actions;
+export const { setLoading, setTournamentDetails, setTournament, setSearchClub, setSearchPlayer, setSearchTeam, setSearchTournament} = tournamentSlice.actions;
 
-export const fetchTournamentDetails = () => async (dispatch) => {
+export const fetchTournamentOpen = () => async (dispatch) => {
     try {
         dispatch(setLoading(true));
 
@@ -53,7 +57,7 @@ export const fetchTournamentDetails = () => async (dispatch) => {
             }
         });
 
-        dispatch(setTournamentDetails(response.data));
+        dispatch(setTournament(response.data));
     } catch (error) {
         console.log('erreur lors de la récuperation des tournois', error);
 
@@ -113,6 +117,25 @@ export const fetchResetSearch = () => async (dispatch) => {
     dispatch(setSearchTournament([]));
     dispatch(setSearchClub([]));
     dispatch(setSearchPlayer([]));
+}
+
+export const fetchTournamentDetails = (id) => async (dispatch) => {
+    try {
+        dispatch(setLoading(true));
+        const token = localStorage.getItem('token');
+
+        const response = await axios.get(`${API_URL}/tournaments?id=${id}`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        dispatch(setTournamentDetails(response.data));
+    } catch (error) {
+        console.log('Erreur lors de la récuperation des détails du tournoi: ', error)
+    } finally {
+        dispatch(setLoading(false));
+    }
 }
 
 export default tournamentSlice.reducer;

@@ -13,6 +13,7 @@ import Club from "../screens/OnlineScreen/Club.jsx";
 import MyClub from "../screens/OnlineScreen/MyClub.jsx";
 import TournamentsMap from "../screens/OnlineScreen/TournamentsMap.jsx";
 import PageLoader from "../components/loader/PageLoader.jsx";
+import TournamentDetail from "../screens/OnlineScreen/TournamentDetail.jsx";
 
 // Route protégée - authentification
 const PrivateRoute = () => {
@@ -63,6 +64,7 @@ const router = createBrowserRouter([
                     { path: "/home", element: <Home /> },
                     { path: "/search", element: <Search /> },
                     { path: "/competitions", element: <Tournament /> },
+                    { path: "/competitions/:id", element: <TournamentDetail /> },
                     { path: "/competitions/registration", element: <MyRegistration /> },
                     { path: "/club", element: <Club /> },
                     { path: "/MyClub", element: <MyClub /> },
