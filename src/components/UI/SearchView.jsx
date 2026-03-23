@@ -1,6 +1,8 @@
 import React, {useState} from 'react';
 import {useSelector} from "react-redux";
 import PlayerCard from "../card/Playercard.jsx";
+import TournamentCard from "../card/TournamentCard.jsx";
+import ClubCard from "../card/ClubCard.jsx";
 
 const SearchView = ({word}) => {
 
@@ -25,15 +27,15 @@ const SearchView = ({word}) => {
                 && dataTournament && dataTournament?.length === 0 &&
                 ( <h2 className={'font-bold text-3xl text-gray-400 text-left mt-10 mb-4 ml-4 truncate'}> {`Aucun résultat trouvé pour : ${searchWord}`}</h2>)
             }
-            {dataPlayer && dataTournament && dataClub && dataTeam?.length > 0 ?
-                (<h2 className={'ml-6 text-2xl font-bold text-gray-400 mb-6'}>Tournois <span className={'text-gray-400'}>({dataTournament.length})</span></h2>)
+            {dataTournament && dataTournament?.length > 0 ?
+                (<h2 className={'ml-6 text-2xl font-bold text-gray-400 mb-6 mt-4'}>Tournois <span className={'text-gray-400'}>({dataTournament.length})</span></h2>)
                 :
                 null
             }
             <div className={'flex flex-wrap'}>
                 {dataTournament && dataTournament.map((data, index) => (
                     <div className="p-3 m-3" key={`tournment_${index}`}>
-                        <p>on a Tournament</p>
+                        <TournamentCard data={data} />
                     </div>
                 ))}
             </div>
@@ -45,7 +47,7 @@ const SearchView = ({word}) => {
             <div className={'flex flex-wrap'}>
                 {dataClub && dataClub.map((data, index) => (
                     <div className="p-3 m-3" key={`club_${index}`}>
-                        <p>on a des club</p>
+                        <ClubCard data={data} />
                     </div>
                 ))}
             </div>

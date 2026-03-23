@@ -31,13 +31,6 @@ const Home = () => {
                     category="Club"
                     date="12 Mars 2026"
                 />
-
-            </div>
-            <h1 className='text-4xl font-bold mt-20 text-white uppercase tracking-widest ml-8'>
-                Classement
-            </h1>
-            <div>
-                <PlayerHomeLeaderboard />
             </div>
         </div>
     );

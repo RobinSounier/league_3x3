@@ -14,7 +14,6 @@ const TournamentCard = ({ data }) => {
         label: data.status,
         color: "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40",
     };
-    console.log(data);
     return (
         <Link to={`/competitions/${data.id}`} >
             <div

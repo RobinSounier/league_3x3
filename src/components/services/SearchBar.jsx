@@ -45,7 +45,7 @@ const SearchBar = () => {
                         <BiSearch className={'w-5 h-5 ml-4'} />
                         <input
                             type="text"
-                            className={'flex-1 bg-transparent border-none placeholder-gray-500 outline-none text-base text-black p-4'}
+                            className={'flex-1 bg-transparent border-none placeholder-gray-500 outline-none text-base text-white p-4'}
                             placeholder={'Rechercher un album, un artiste, ....'}
                             autoComplete={'off'} value={searchWord}
                             onChange={(event) => setSearchWord(event.target.value)}

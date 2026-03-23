@@ -14,6 +14,7 @@ import MyClub from "../screens/OnlineScreen/MyClub.jsx";
 import TournamentsMap from "../screens/OnlineScreen/TournamentsMap.jsx";
 import PageLoader from "../components/loader/PageLoader.jsx";
 import TournamentDetail from "../screens/OnlineScreen/TournamentDetail.jsx";
+import ClubDetail from "../screens/OnlineScreen/ClubDetail.jsx";
 
 // Route protégée - authentification
 const PrivateRoute = () => {
@@ -67,6 +68,7 @@ const router = createBrowserRouter([
                     { path: "/competitions/:id", element: <TournamentDetail /> },
                     { path: "/competitions/registration", element: <MyRegistration /> },
                     { path: "/club", element: <Club /> },
+                    { path: "/club/:slug", element: <ClubDetail /> },
                     { path: "/MyClub", element: <MyClub /> },
                     { path: "/tournament-map", element: <TournamentsMap /> },
 
