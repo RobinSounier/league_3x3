@@ -58,7 +58,7 @@ const Login = () => {
             const token = response.data.token;
 
             // 2. Récupère les infos complètes de l'user avec le token
-            const userResponse = await axios.get(`${API_URL}/me`, {  // ← change la route si besoin
+            const userResponse = await axios.get(`${API_URL}/me`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
 
@@ -67,6 +67,7 @@ const Login = () => {
                 email: userResponse.data.email,
                 firstName: userResponse.data.firstName,
                 lastName: userResponse.data.lastName,
+                clubId: userResponse.data.clubId,
             };
 
             // 3. Sauvegarde dans le contexte + localStorage

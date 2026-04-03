@@ -58,5 +58,5 @@ export const dataClubNav = [
 
 export const dataClubNavPresident = [
     {title: "Club", path: "/club", icon: GiBasketballBasket},
-    {title: "Mon Club", path: "/MyClub", icon: PiCourtBasketball},
+    {title: "Mon Club", path: "/MyClub/:id", icon: PiCourtBasketball},
 ]

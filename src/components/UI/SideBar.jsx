@@ -55,7 +55,7 @@ const RegisterButton = () => {
 
 const SideBar = () => {
     const [mobileMenu, setMobileMenu] = useState(false);
-    const { roles, isAuthenticated } = useAuthContext();
+    const { roles, isAuthenticated, clubId } = useAuthContext();
 
     const isPresident = roles?.includes('ROLE_PRESIDENT') || roles?.includes('ROLE_ADMIN');
 
@@ -74,7 +74,7 @@ const SideBar = () => {
 
             <p className="text-xs uppercase tracking-widest text-white/40 mb-2 px-2">Club</p>
             {isPresident
-                ? <Navlinks data={dataClubNavPresident} className={'mb-6'} />
+                ? <Navlinks data={dataClubNavPresident} className={'mb-6'} userId={clubId} />
                 : <Navlinks data={dataClubNav} className={'mb-6'} />
             }
 

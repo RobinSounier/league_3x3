@@ -39,6 +39,7 @@ const AuthContext = createContext({
     email: "",
     firstName: "",
     lastName: "",
+    clubId: null,
     token: null,
     isAuthenticated: false,
     signIn: async () => {},
@@ -53,6 +54,7 @@ const AuthContextProvider = ({ children }) => {
     const [email, setEmail] = useState("");
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
+    const [clubId, setClubId] = useState(null);
     const [roles, setRoles] = useState([]);          // ← ajouté
     const [token, setToken] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -67,6 +69,7 @@ const AuthContextProvider = ({ children }) => {
             setToken(savedToken);
             setUserId(user.userId);
             setEmail(user.email);
+            setClubId(user.clubId);
             setFirstName(user.firstName);
             setLastName(user.lastName);
             setRoles(payload?.roles ?? []);
@@ -84,11 +87,14 @@ const AuthContextProvider = ({ children }) => {
             localStorage.setItem("token", receivedToken);
             localStorage.setItem(USER_INFOS, JSON.stringify(user));
 
+            console.log(user)
+
             setToken(receivedToken);
             setUserId(user.userId);
             setEmail(user.email);
             setFirstName(user.firstName);
             setLastName(user.lastName);
+            setClubId(user.clubId)
             setRoles(payload?.roles ?? []);
         } catch (error) {
             throw new Error(`Erreur lors de la connexion : ${error}`);
@@ -116,6 +122,7 @@ const AuthContextProvider = ({ children }) => {
         email,
         firstName,
         lastName,
+        clubId,
         roles,
         token,
         isAuthenticated: !!token,

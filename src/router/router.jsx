@@ -69,7 +69,7 @@ const router = createBrowserRouter([
                     { path: "/competitions/registration", element: <MyRegistration /> },
                     { path: "/club", element: <Club /> },
                     { path: "/club/:slug", element: <ClubDetail /> },
-                    { path: "/MyClub", element: <MyClub /> },
+                    { path: "/MyClub/:id", element: <MyClub /> },
                     { path: "/tournament-map", element: <TournamentsMap /> },
 
                     // Routes président seulement
