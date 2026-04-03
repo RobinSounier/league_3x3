@@ -3,7 +3,7 @@ import { useAuthContext } from "../../contexts/AuthContext.jsx";
 import { useNavigate } from "react-router-dom";
 import { FiLogOut, FiLogIn, FiUserPlus } from "react-icons/fi";
 import {
-    dataAcceuilNav, dataCarteNav, dataClubNav, dataClubNavPresident,
+    dataAcceuilNav, dataAdminTournamentNav, dataCarteNav, dataClubNav, dataClubNavPresident,
     datatCompetitionNavPlayer, datatCompetitionNavPresident,
     IMG_LOGO, styleIcon
 } from "../../constants/AppConstants.js";
@@ -31,7 +31,6 @@ const Logout = () => {
     );
 };
 
-// ✅ Majuscule
 const LoginButton = () => {
     const navigate = useNavigate();
     return (
@@ -42,7 +41,7 @@ const LoginButton = () => {
     );
 };
 
-// ✅ Majuscule
+
 const RegisterButton = () => {
     const navigate = useNavigate();
     return (
@@ -58,6 +57,7 @@ const SideBar = () => {
     const { roles, isAuthenticated, clubId } = useAuthContext();
 
     const isPresident = roles?.includes('ROLE_PRESIDENT') || roles?.includes('ROLE_ADMIN');
+    const isAdmin = roles?.includes('ROLE_ADMIN');
 
     const SidebarContent = () => (
         <div>
@@ -80,6 +80,16 @@ const SideBar = () => {
 
             <p className="text-xs uppercase tracking-widest text-white/40 mb-2 px-2">Carte</p>
             <Navlinks data={dataCarteNav} className={'mb-6'} />
+
+            {isAdmin
+                ? (
+                    <>
+                        <p className="text-xs uppercase tracking-widest text-white/40 mb-2 px-2">Admin</p>
+                        <Navlinks data={dataAdminTournamentNav} className={'mb-6'} />
+                    </>
+                )
+                : <div></div>
+            }
         </div>
     );
 

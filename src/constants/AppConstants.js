@@ -60,3 +60,8 @@ export const dataClubNavPresident = [
     {title: "Club", path: "/club", icon: GiBasketballBasket},
     {title: "Mon Club", path: "/MyClub/:id", icon: PiCourtBasketball},
 ]
+
+export const dataAdminTournamentNav = [
+    {title: "Gestion Compétition", path: "/admin/tournamentCheck", icon: FaTrophy},
+    {title: "Gestion Inscription", path: "/admin/tournamentRegistration", icon: IoFolderOpen},
+]

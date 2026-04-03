@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import {useNavigate, useParams} from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchTournamentDetails } from '../../store/tournament/tournamentSlice.jsx';
 import Header from '../../components/UI/Header.jsx';
@@ -9,16 +9,28 @@ import PopUp from '../../components/Map/PopUp.jsx';
 import PageLoader from '../../components/loader/PageLoader.jsx';
 import TournamentInfo from '../../components/tournament/TournamentInfo.jsx';
 import TournamentRegistrations from '../../components/tournament/TournamentRegistrations.jsx';
+import {useAuthContext} from "../../contexts/AuthContext.jsx";
 
 const TournamentDetail = () => {
     const dispatch = useDispatch();
     const { id } = useParams();
+    const { roles } = useAuthContext();
+    const isAdmin = roles?.includes('ROLE_ADMIN');
+    const navigate = useNavigate();
 
     const { loading, tournamentDetails } = useSelector((state) => state.tournament);
 
     useEffect(() => {
         dispatch(fetchTournamentDetails(id));
     }, [dispatch, id]);
+
+    useEffect(() => {
+        if (!loading && tournamentDetails) {
+            if (tournamentDetails.status === 'en_attente' && !isAdmin) {
+                navigate('/', { replace: true });
+            }
+        }
+    }, [tournamentDetails, loading, isAdmin, navigate]);
 
     if (loading) return <PageLoader />;
     if (!tournamentDetails || !tournamentDetails.name) return null;

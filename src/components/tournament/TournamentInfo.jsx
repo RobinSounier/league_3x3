@@ -27,6 +27,7 @@ const TournamentInfo = ({ tournament }) => {
 
     const {roles, email} = useAuthContext();
     const isPresident = roles?.includes('ROLE_PRESIDENT') || roles?.includes('ROLE_ADMIN');
+    const isAdmin = roles?.includes('ROLE_ADMIN');
     console.log(roles, email)
 
     const fmt = (dateStr) =>
@@ -35,7 +36,6 @@ const TournamentInfo = ({ tournament }) => {
         });
 
     const registrationsCount = tournament.tournamentRegistrations?.length ?? 0;
-    const maxPlaces = (tournament.maxTeamsPerCategory ?? 8) * (tournament.category?.length ?? 1) * 2;
     const placesLeft = Math.max(0, 16 - registrationsCount);
     const fillPercent = Math.min(100, (registrationsCount / 16) * 100);
 
@@ -87,12 +87,26 @@ const TournamentInfo = ({ tournament }) => {
                 <InfoRow icon="📍" label="Adresse" value={`${tournament.address}, ${tournament.city} ${tournament.postalClub}`} />
                 <InfoRow icon="✉️" label="Contact" value={tournament.contactEmail} />
             </div>
-            { isPresident ? (
+            { isPresident && (tournament.status === "ouvert" || tournament.status === "valide") ? (
                 <div className=" px-5 ">
                             <button className="main-button" type="submit">
                                 Inscrire une équipe
                             </button>
                 </div>
+            ) : ( <div></div>)}
+            { isAdmin && tournament.status === "en_attente" ? (
+                <>
+                    <div className=" px-5 ">
+                        <button className="main-button" type="submit">
+                            Validé le tournois
+                        </button>
+                    </div>
+                    <div className=" px-5 ">
+                        <button className="main-button" type="submit">
+                            Refuser le tournois
+                        </button>
+                    </div>
+                </>
             ) : ( <div></div>)}
         </div>
     );

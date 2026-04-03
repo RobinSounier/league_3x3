@@ -15,6 +15,8 @@ import TournamentsMap from "../screens/OnlineScreen/TournamentsMap.jsx";
 import PageLoader from "../components/loader/PageLoader.jsx";
 import TournamentDetail from "../screens/OnlineScreen/TournamentDetail.jsx";
 import ClubDetail from "../screens/OnlineScreen/ClubDetail.jsx";
+import TournamentCheck from "../screens/OnlineScreen/Admin/TournamentCheck.jsx"
+import TournamentRegistration from "../screens/OnlineScreen/Admin/TournamentRegistration.jsx"
 
 // Route protégée - authentification
 const PrivateRoute = () => {
@@ -28,6 +30,12 @@ const PresidentRoute = () => {
     const { roles } = useAuthContext();
     const isPresident = roles?.includes('ROLE_PRESIDENT') || roles?.includes('ROLE_ADMIN');
     return isPresident ? <Outlet /> : <Navigate to="/" replace />;
+};
+
+const AdminRoute = () => {
+    const { roles } = useAuthContext();
+    const isAdmin = roles?.includes('ROLE_ADMIN');
+    return isAdmin ? <Outlet /> : <Navigate to="/" replace />;
 };
 
 // Route publique - redirige si déjà connecté
@@ -77,6 +85,15 @@ const router = createBrowserRouter([
                         element: <PresidentRoute />,
                         children: [
                             { path: "/competitions/new", element: <CreateTournament /> },
+                        ]
+                    },
+
+                    //Routes Admin
+                    {
+                        element: <AdminRoute />,
+                        children: [
+                            { path: "/admin/tournamentCheck", element: <TournamentCheck /> },
+                            { path: "/admin/tournamentRegistration", element: <TournamentRegistration /> },
                         ]
                     }
                 ]

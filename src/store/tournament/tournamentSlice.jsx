@@ -12,7 +12,8 @@ const tournamentSlice = createSlice({
         searchTournament: [],
         searchClub: [],
         searchPlayer: [],
-        searchTeam: []
+        searchTeam: [],
+        pendingTournaments: []
     },
     reducers: {
         setLoading(state, action) {
@@ -36,10 +37,13 @@ const tournamentSlice = createSlice({
         setSearchTournament(state, action) {
           state.searchTournament = action.payload;
         },
+        setPendingTournaments(state, action) {
+            state.pendingTournaments = action.payload.member;
+        },
     }
 })
 
-export const { setLoading, setTournamentDetails, setTournament, setSearchClub, setSearchPlayer, setSearchTeam, setSearchTournament} = tournamentSlice.actions;
+export const { setLoading, setTournamentDetails, setTournament, setSearchClub, setSearchPlayer, setSearchTeam, setSearchTournament, setPendingTournaments} = tournamentSlice.actions;
 
 export const fetchTournamentOpen = () => async (dispatch) => {
     try {
@@ -61,6 +65,22 @@ export const fetchTournamentOpen = () => async (dispatch) => {
     } catch (error) {
         console.log('erreur lors de la récuperation des tournois', error);
 
+    } finally {
+        dispatch(setLoading(false));
+    }
+}
+
+export const fetchTournamentToCheck = () => async (dispatch) => {
+    try {
+        dispatch(setLoading(true));
+        const token = localStorage.getItem('token');
+        const response = await axios.get(`${API_URL}/tournaments`, {
+            params: { page: 1, 'status[]': ['en_attente'] },
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        dispatch(setPendingTournaments(response.data));  // ← changer ici
+    } catch (error) {
+        console.log('erreur', error);
     } finally {
         dispatch(setLoading(false));
     }
