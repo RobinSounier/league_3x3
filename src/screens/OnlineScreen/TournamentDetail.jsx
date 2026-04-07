@@ -46,7 +46,7 @@ const TournamentDetail = () => {
 
                     {/* Colonne gauche — infos */}
                     <div className="lg:col-span-2">
-                        <TournamentInfo tournament={tournamentDetails} />
+                        <TournamentInfo tournament={tournamentDetails} onStatusChange={() => fetchTournament()}  />
                     </div>
 
                     {/* Colonne droite — carte + équipes */}

@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import InfoRow from "./utils/InfoRow.jsx";
-import {useAuthContext} from "../../contexts/AuthContext.jsx";
+import { useAuthContext } from "../../contexts/AuthContext.jsx";
+import { API_ROOT } from "../../constants/apiConstants.js";
+import axios from "axios";
 import ButtonLoader from "../loader/ButtonLoader.jsx";
 
 const StatusBadge = ({ status }) => {
@@ -9,12 +11,16 @@ const StatusBadge = ({ status }) => {
         valide: 'bg-blue-500/15 text-blue-400 border border-blue-500/30',
         ferme: 'bg-red-500/15 text-red-400 border border-red-500/30',
         termine: 'bg-zinc-500/15 text-zinc-400 border border-zinc-500/30',
+        annule: 'bg-red-500/15 text-red-400 border border-red-500/30',
+        en_attente: 'bg-yellow-500/15 text-yellow-400 border border-yellow-500/30',
     };
     const labels = {
         ouvert: 'Inscriptions ouvertes',
         valide: 'Validé',
         ferme: 'Inscriptions fermées',
         termine: 'Terminé',
+        annule: 'Annulé',
+        en_attente: 'En attente',
     };
     return (
         <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-widest ${styles[status] || styles.ferme}`}>
@@ -23,12 +29,30 @@ const StatusBadge = ({ status }) => {
     );
 };
 
-const TournamentInfo = ({ tournament }) => {
-
-    const {roles, email} = useAuthContext();
+const TournamentInfo = ({ tournament, onStatusChange }) => {
+    const { roles, token } = useAuthContext();
     const isPresident = roles?.includes('ROLE_PRESIDENT') || roles?.includes('ROLE_ADMIN');
     const isAdmin = roles?.includes('ROLE_ADMIN');
-    console.log(roles, email)
+    const [isLoading, setIsLoading] = useState(false);
+
+    const handleStatusChange = async (newStatus) => {
+        setIsLoading(true);
+        try {
+            await axios.patch(`${API_ROOT}/api/tournaments/${tournament.id}`, {
+                status: newStatus,
+            }, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/merge-patch+json',
+                }
+            });
+            if (onStatusChange) onStatusChange();
+        } catch (err) {
+            console.error('Erreur changement statut:', err.response?.data);
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
     const fmt = (dateStr) =>
         new Date(dateStr).toLocaleDateString('fr-FR', {
@@ -41,7 +65,6 @@ const TournamentInfo = ({ tournament }) => {
 
     return (
         <div className="space-y-4">
-            {/* Header card */}
             <div className="bg-zinc-900 rounded-2xl p-6 border border-zinc-800">
                 <div className="flex items-start justify-between gap-4 mb-4">
                     <div>
@@ -53,7 +76,6 @@ const TournamentInfo = ({ tournament }) => {
                 <p className="text-zinc-400 text-sm leading-relaxed">{tournament.description}</p>
             </div>
 
-            {/* Jauge places */}
             <div className="bg-zinc-900 rounded-2xl p-5 border border-zinc-800">
                 <div className="flex justify-between items-center mb-2">
                     <span className="text-zinc-400 text-xs uppercase tracking-wider font-semibold">Places</span>
@@ -66,11 +88,7 @@ const TournamentInfo = ({ tournament }) => {
                         className="h-full rounded-full transition-all duration-700"
                         style={{
                             width: `${fillPercent}%`,
-                            background: fillPercent >= 100
-                                ? '#ef4444'
-                                : fillPercent >= 70
-                                    ? '#f97316'
-                                    : '#10b981'
+                            background: fillPercent >= 100 ? '#ef4444' : fillPercent >= 70 ? '#f97316' : '#10b981'
                         }}
                     />
                 </div>
@@ -79,7 +97,6 @@ const TournamentInfo = ({ tournament }) => {
                 </p>
             </div>
 
-            {/* Infos */}
             <div className="bg-zinc-900 rounded-2xl px-5 border border-zinc-800">
                 <InfoRow icon="📅" label="Date de début" value={fmt(tournament.startDate)} />
                 <InfoRow icon="🏁" label="Date de fin" value={fmt(tournament.endDate)} />
@@ -87,27 +104,49 @@ const TournamentInfo = ({ tournament }) => {
                 <InfoRow icon="📍" label="Adresse" value={`${tournament.address}, ${tournament.city} ${tournament.postalClub}`} />
                 <InfoRow icon="✉️" label="Contact" value={tournament.contactEmail} />
             </div>
-            { isPresident && (tournament.status === "ouvert" || tournament.status === "valide") ? (
-                <div className=" px-5 ">
-                            <button className="main-button" type="submit">
-                                Inscrire une équipe
-                            </button>
+
+            {isPresident && (tournament.status === "ouvert" || tournament.status === "valide") && (
+                <div className="px-5">
+                    <button className="main-button" type="button">
+                        Inscrire une équipe
+                    </button>
                 </div>
-            ) : ( <div></div>)}
-            { isAdmin && tournament.status === "en_attente" ? (
-                <>
-                    <div className=" px-5 ">
-                        <button className="main-button" type="submit">
-                            Validé le tournois
-                        </button>
-                    </div>
-                    <div className=" px-5 ">
-                        <button className="main-button" type="submit">
-                            Refuser le tournois
-                        </button>
-                    </div>
-                </>
-            ) : ( <div></div>)}
+            )}
+
+            {isAdmin && tournament.status === "en_attente" && (
+                <div className="px-5 flex flex-col gap-3">
+                    {isLoading ? (
+                        <div className="flex justify-center py-3">
+                            <ButtonLoader />
+                        </div>
+                    ) : (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (confirm("Voulez-vous valider ce tournoi ?")) {
+                                        handleStatusChange('ouvert');
+                                    }
+                                }}
+                                className="w-full text-sm bg-green-500/20 text-green-400 hover:bg-green-500/30 border border-green-500/30 py-3 rounded-xl transition-all font-medium"
+                            >
+                                Valider le tournoi
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (confirm("Voulez-vous refuser ce tournoi ?")) {
+                                        handleStatusChange('annule');
+                                    }
+                                }}
+                                className="w-full text-sm bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30 py-3 rounded-xl transition-all font-medium"
+                            >
+                                Refuser le tournoi
+                            </button>
+                        </>
+                    )}
+                </div>
+            )}
         </div>
     );
 };

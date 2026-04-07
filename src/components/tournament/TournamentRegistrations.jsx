@@ -43,6 +43,8 @@ const TournamentRegistrations = ({ registrationIds }) => {
     // On construit un tableau de 16 slots
     const slots = Array.from({ length: TOTAL_SLOTS }, (_, i) => registrations[i] ?? null);
 
+
+
     return (
         <div className="bg-zinc-900 rounded-2xl p-5 border border-zinc-800">
             <div className="flex items-center justify-between mb-4">

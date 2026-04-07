@@ -17,6 +17,7 @@ import TournamentDetail from "../screens/OnlineScreen/TournamentDetail.jsx";
 import ClubDetail from "../screens/OnlineScreen/ClubDetail.jsx";
 import TournamentCheck from "../screens/OnlineScreen/Admin/TournamentCheck.jsx"
 import TournamentRegistration from "../screens/OnlineScreen/Admin/TournamentRegistration.jsx"
+import RegisterWithToken from "../screens/OfflineScreen/RegisterWithToken.jsx";
 
 // Route protégée - authentification
 const PrivateRoute = () => {
@@ -55,8 +56,9 @@ const router = createBrowserRouter([
                 errorElement: <ErrorPage />,
                 children: [
                     { path: "/", element: <Home /> },
-                    {path: "/login", element: <Login /> },
+                    { path: "/login", element: <Login /> },
                     { path: "/register", element: <Register /> },
+                    { path: "/join", element: <RegisterWithToken />}
                 ]
             }
         ]
