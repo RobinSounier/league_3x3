@@ -73,5 +73,19 @@ export const fetchClubById = (id) => async (dispatch) => {
     }
 };
 
+export const fetchClubByIri = (iri) => async (dispatch) => {
+    try {
+        dispatch(setLoading(true));
+        const response = await axios.get(`${API_URL}/clubs?id=${iri}`, {
+            headers: {Authorization: `Bearer ${localStorage.getItem('token')}`}
+        });
+        dispatch(setCurrentClub(response.data));
+    } catch (error) {
+        console.error('Erreur fetchClubBySlug', error);
+    } finally {
+        dispatch(setLoading(false));
+    }
+};
+
 
 export default ClubSlice.reducer;

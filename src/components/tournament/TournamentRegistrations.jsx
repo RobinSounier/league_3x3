@@ -2,13 +2,33 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { API_URL } from '../../constants/apiConstants.js';
 import RegistrationCard from "../card/RegistrationCard.jsx";
+import {useAuthContext} from "../../contexts/AuthContext.jsx";
+import {useDispatch, useSelector} from "react-redux";
+import {fetchClubByIri} from "../../store/Club/ClubSlice.jsx";
+import {fetchTournamentDetails} from "../../store/tournament/tournamentSlice.jsx";
 
 const TOTAL_SLOTS = 16;
 
 
-const TournamentRegistrations = ({ registrationIds }) => {
+const TournamentRegistrations = ({ tournament, registrationIds }) => {
     const [registrations, setRegistrations] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [isOwner, setIsOwner] = useState(false);
+    const {clubId} = useAuthContext();
+    const {currentClub} = useSelector((state) => state.club);
+    const dispatch = useDispatch();
+
+    useEffect(() => {
+        if (tournament?.organizerClub) {
+            void dispatch(fetchClubByIri(tournament.organizerClub));
+        }
+    }, [dispatch, tournament?.organizerClub]);
+
+    useEffect(() => {
+        if (currentClub?.id && clubId) {
+            setIsOwner(currentClub.id === clubId);
+        }
+    }, [currentClub, clubId]);
 
     useEffect(() => {
         if (!registrationIds?.length) {
@@ -66,7 +86,13 @@ const TournamentRegistrations = ({ registrationIds }) => {
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {slots.map((reg, i) => (
-                        <RegistrationCard key={i} registration={reg} index={i} />
+                        <RegistrationCard
+                            key={i}
+                            registration={reg}
+                            index={i}
+                            isOwner={isOwner}
+                            onStatusChange={() => dispatch(fetchTournamentDetails(tournament.id))}
+                        />
                     ))}
                 </div>
             )}

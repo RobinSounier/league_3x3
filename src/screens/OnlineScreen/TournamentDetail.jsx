@@ -46,7 +46,10 @@ const TournamentDetail = () => {
 
                     {/* Colonne gauche — infos */}
                     <div className="lg:col-span-2">
-                        <TournamentInfo tournament={tournamentDetails} onStatusChange={() => fetchTournament()}  />
+                        <TournamentInfo
+                            tournament={tournamentDetails}
+                            onStatusChange={() => dispatch(fetchTournamentDetails(id))}
+                        />
                     </div>
 
                     {/* Colonne droite — carte + équipes */}
@@ -86,7 +89,9 @@ const TournamentDetail = () => {
 
                         {/* Équipes inscrites */}
                         <TournamentRegistrations
-                            registrationIds={tournamentDetails.tournamentRegistrations ?? []}
+                            tournament={tournamentDetails}
+                            registrationIds={tournamentDetails.tournamentRegistrations ?? []
+                        }
                         />
                     </div>
                 </div>

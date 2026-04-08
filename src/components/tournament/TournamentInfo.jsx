@@ -4,6 +4,7 @@ import { useAuthContext } from "../../contexts/AuthContext.jsx";
 import { API_ROOT } from "../../constants/apiConstants.js";
 import axios from "axios";
 import ButtonLoader from "../loader/ButtonLoader.jsx";
+import RegisterTeamModal from "./register/RegisterTeamModal.jsx";
 
 const StatusBadge = ({ status }) => {
     const styles = {
@@ -34,6 +35,7 @@ const TournamentInfo = ({ tournament, onStatusChange }) => {
     const isPresident = roles?.includes('ROLE_PRESIDENT') || roles?.includes('ROLE_ADMIN');
     const isAdmin = roles?.includes('ROLE_ADMIN');
     const [isLoading, setIsLoading] = useState(false);
+    const [showRegisterModal, setShowRegisterModal] = useState(false);
 
     const handleStatusChange = async (newStatus) => {
         setIsLoading(true);
@@ -107,7 +109,13 @@ const TournamentInfo = ({ tournament, onStatusChange }) => {
 
             {isPresident && (tournament.status === "ouvert" || tournament.status === "valide") && (
                 <div className="px-5">
-                    <button className="main-button" type="button">
+                    <button
+                        className="main-button"
+                        type="button"
+                        onClick={() => {
+                            setShowRegisterModal(true);
+                        }}
+                    >
                         Inscrire une équipe
                     </button>
                 </div>
@@ -146,6 +154,13 @@ const TournamentInfo = ({ tournament, onStatusChange }) => {
                         </>
                     )}
                 </div>
+            )}
+            {showRegisterModal && (
+                <RegisterTeamModal
+                    tournament={tournament}
+                    onClose={() => setShowRegisterModal(false)}
+                    onRegistered={onStatusChange}
+                />
             )}
         </div>
     );
