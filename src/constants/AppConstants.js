@@ -32,7 +32,7 @@ export const tableIcon = {width:'20px', height: '20px'};
 //CONFIG DE LA SIDEBAR
 //navigation principal
 export const dataAcceuilNav = [
-    {title: "Acceuil", path: "/", icon: AiOutlineHome},
+    {title: "Accueil", path: "/", icon: AiOutlineHome},
     {title: "Rechercher", path: "/search", icon: AiOutlineSearch},
 ]
 

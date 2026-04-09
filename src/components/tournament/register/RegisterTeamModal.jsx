@@ -24,12 +24,13 @@ const RegisterTeamModal = ({ tournament, onClose, onRegistered }) => {
                 });
                 const teamList = data['hydra:member'] || data.member || [];
 
+
+
                 // Filtrer les équipes déjà inscrites à ce tournoi
                 const registeredTeamIris = tournament.tournamentRegistrations?.map((r) =>
                     typeof r === 'string' ? r : r.team
                 ) || [];
 
-                // Fetch les registrations pour avoir les team IRI
                 const regDetails = await Promise.all(
                     tournament.tournamentRegistrations?.map(async (r) => {
                         if (typeof r !== 'string') return r;

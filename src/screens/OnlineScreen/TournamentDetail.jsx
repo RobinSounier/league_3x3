@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, {useEffect, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchTournamentDetails } from '../../store/tournament/tournamentSlice.jsx';
@@ -10,19 +10,32 @@ import PageLoader from '../../components/loader/PageLoader.jsx';
 import TournamentInfo from '../../components/tournament/TournamentInfo.jsx';
 import TournamentRegistrations from '../../components/tournament/TournamentRegistrations.jsx';
 import {useAuthContext} from "../../contexts/AuthContext.jsx";
+import TournamentBracket from "../../components/tournament/TournamentBracket.jsx";
+import {fetchClubByIri} from "../../store/Club/ClubSlice.jsx";
 
 const TournamentDetail = () => {
     const dispatch = useDispatch();
     const { id } = useParams();
-    const { roles } = useAuthContext();
+    const { roles, clubId } = useAuthContext();
     const isAdmin = roles?.includes('ROLE_ADMIN');
     const navigate = useNavigate();
 
     const { loading, tournamentDetails } = useSelector((state) => state.tournament);
+    const [isOwner, setIsOwner] = useState(false);
 
     useEffect(() => {
         dispatch(fetchTournamentDetails(id));
     }, [dispatch, id]);
+
+    const idClub = parseInt(tournamentDetails?.organizerClub.split('/').pop());
+
+
+    useEffect(() => {
+        if (idClub && clubId) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setIsOwner(clubId === idClub);
+        }
+    }, [clubId, idClub]);
 
     useEffect(() => {
         if (!loading && tournamentDetails) {
@@ -49,6 +62,7 @@ const TournamentDetail = () => {
                         <TournamentInfo
                             tournament={tournamentDetails}
                             onStatusChange={() => dispatch(fetchTournamentDetails(id))}
+                            registrationIds={tournamentDetails.tournamentRegistrations ?? []}
                         />
                     </div>
 
@@ -95,6 +109,7 @@ const TournamentDetail = () => {
                         />
                     </div>
                 </div>
+                        <TournamentBracket tournament={tournamentDetails} isOwner={isOwner} />
             </div>
         </div>
     );

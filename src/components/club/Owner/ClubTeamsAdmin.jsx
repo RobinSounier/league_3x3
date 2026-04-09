@@ -19,14 +19,15 @@ const ClubTeamsAdmin = ({ clubId }) => {
     const [showCreateModal, setShowCreateModal] = useState(false);
 
     useEffect(() => {
-        void dispatch(fetchTeamsByClub(clubId, token));
-    }, [dispatch, clubId, token]);
+        void dispatch(fetchTeamsByClub(clubId));
+    }, [dispatch, clubId]);
 
     const handleTeamCreated = () => {
-        void dispatch(fetchTeamsByClub(clubId, token));
+        void dispatch(fetchTeamsByClub(clubId));
     };
 
     if (loading) return <p className="text-white/40 text-sm">Chargement des équipes...</p>;
+
 
     return (
         <>

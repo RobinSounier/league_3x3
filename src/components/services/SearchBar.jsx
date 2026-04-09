@@ -46,7 +46,7 @@ const SearchBar = () => {
                         <input
                             type="text"
                             className={'flex-1 bg-transparent border-none placeholder-gray-500 outline-none text-base text-white p-4'}
-                            placeholder={'Rechercher un album, un artiste, ....'}
+                            placeholder={'Rechercher un club, un tournois, joueur, ...'}
                             autoComplete={'off'} value={searchWord}
                             onChange={(event) => setSearchWord(event.target.value)}
                         />

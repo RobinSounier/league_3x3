@@ -62,7 +62,6 @@ const Register = () => {
                 dateOfBirth: dateOfBirth
             });
 
-            console.log(response);
 
             if (response.data?.success === false) {
                 setErrorMessage(response.data.message);

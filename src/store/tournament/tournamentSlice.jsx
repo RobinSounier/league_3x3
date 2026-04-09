@@ -8,12 +8,15 @@ const tournamentSlice = createSlice({
     initialState: {
         loading: false,
         tournament: [],
-        tournamentDetails: {},
+        tournamentDetails: null,
         searchTournament: [],
         searchClub: [],
         searchPlayer: [],
         searchTeam: [],
-        pendingTournaments: []
+        pendingTournaments: [],
+        registrations: [],
+        loadingRegistrations: false
+
     },
     reducers: {
         setLoading(state, action) {
@@ -23,7 +26,7 @@ const tournamentSlice = createSlice({
             state.tournament = action.payload.member;
         },
         setTournamentDetails(state, action) {
-            state.tournamentDetails = action.payload.member[0];
+            state.tournamentDetails = action.payload;
         },
         setSearchClub(state, action) {
             state.searchClub = action.payload;
@@ -40,10 +43,16 @@ const tournamentSlice = createSlice({
         setPendingTournaments(state, action) {
             state.pendingTournaments = action.payload.member;
         },
+        setRegistrations(state, action) {
+            state.registrations = action.payload;
+        },
+        setLoadingRegistrations(state, action) {
+            state.loadingRegistrations = action.payload;
+        }
     }
 })
 
-export const { setLoading, setTournamentDetails, setTournament, setSearchClub, setSearchPlayer, setSearchTeam, setSearchTournament, setPendingTournaments} = tournamentSlice.actions;
+export const { setLoading, setTournamentDetails, setTournament, setSearchClub, setSearchPlayer, setSearchTeam, setSearchTournament, setPendingTournaments, setRegistrations, setLoadingRegistrations} = tournamentSlice.actions;
 
 export const fetchTournamentOpen = () => async (dispatch) => {
     try {
@@ -139,12 +148,13 @@ export const fetchResetSearch = () => async (dispatch) => {
     dispatch(setSearchPlayer([]));
 }
 
+
 export const fetchTournamentDetails = (id) => async (dispatch) => {
     try {
         dispatch(setLoading(true));
         const token = localStorage.getItem('token');
 
-        const response = await axios.get(`${API_URL}/tournaments?id=${id}`, {
+        const response = await axios.get(`${API_URL}/custom/tournament/${id}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -157,5 +167,77 @@ export const fetchTournamentDetails = (id) => async (dispatch) => {
         dispatch(setLoading(false));
     }
 }
+
+
+export const updateTournamentStatus = (id, newStatus) => async (dispatch) => {
+    try {
+        const token = localStorage.getItem('token');
+        const response = await axios.patch(`${API_URL}/tournaments/${id}`,
+            { status: newStatus },
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/merge-patch+json',
+                }
+            }
+        );
+
+        // On rafraîchit les détails pour que l'UI se mette à jour sans recharger la page
+        dispatch(fetchTournamentDetails(id));
+        return response.data;
+    } catch (error) {
+        console.error('Erreur lors du changement de statut:', error);
+        throw error; // On le renvoie pour pouvoir le gérer dans le composant si besoin
+    }
+};
+
+export const fetchTournamentRegistrations = (registrationIds) => async (dispatch) => {
+    if (!registrationIds?.length) return;
+
+    try {
+        const token = localStorage.getItem('token');
+        const promises = registrationIds.map((iri) => {
+            const id = iri.split('/').pop();
+            return axios.get(`${API_URL}/tournament_registrations/${id}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+        });
+
+        const results = await Promise.all(promises);
+        const registrationsData = results.map(r => r.data);
+
+        // Optionnel : Tu peux ajouter un état 'registrations' dans ton slice
+        // pour stocker ça globalement au lieu de le laisser dans le composant.
+        return registrationsData;
+    } catch (error) {
+        console.error('Erreur chargement inscriptions:', error);
+    }
+};
+
+
+export const fetchRegistrationsBatch = (registrationIds) => async (dispatch) => {
+    if (!registrationIds?.length) {
+        dispatch(setRegistrations([]));
+        return;
+    }
+
+    try {
+        setLoadingRegistrations(true);
+        const token = localStorage.getItem('token');
+        const ids = registrationIds.map(iri => iri.split('/').pop());
+
+        const response = await axios.get(`${API_URL}/tournament_registrations`, {
+            headers: { Authorization: `Bearer ${token}` },
+            params: { id: ids } // Ton API reçoit id[]=1&id[]=2...
+        });
+
+        const data = response.data['hydra:member'] ?? response.data.member ?? [];
+        dispatch(setRegistrations(data));
+    } catch (err) {
+        console.error('Erreur batch registrations:', err);
+    } finally {
+        setLoadingRegistrations(false);
+    }
+};
 
 export default tournamentSlice.reducer;

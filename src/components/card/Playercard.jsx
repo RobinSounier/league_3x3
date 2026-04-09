@@ -1,9 +1,20 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import { AVATAR_URL } from '../../constants/apiConstants.js';
+import {useSelector, useDispatch} from "react-redux";
+import {fetchPlayerById} from "../../store/Player/PlayerSlice.jsx";
 
 const PlayerCard = ({ data }) => {
+
     const initials = `${data.firstName?.[0] ?? ''}${data.lastName?.[0] ?? ''}`.toUpperCase();
     const team = data.teams?.[0];
+
+    const { player, loading } = useSelector((state) => state.player);
+    const dispatch = useDispatch();
+    useEffect(() => {
+        dispatch(fetchPlayerById(data.id))
+    }, [dispatch, data.id]);
+
+
 
     return (
         <div className=" ml-6 relative w-auto rounded-2xl overflow-hidden bg-[#18191a] border border-white/10 shadow-lg hover:-translate-y-1transition-all duration-200 cursor-pointer">
@@ -58,7 +69,8 @@ const PlayerCard = ({ data }) => {
                 <div className="overflow-hidden">
                     <p className="text-white/30 text-[9px] uppercase tracking-widest">Équipe</p>
                     <p className="text-white/70 text-xs font-medium truncate">
-                        {team ? team.name : '—'}
+                        {player.member[0].name}
+
                     </p>
                 </div>
             </div>

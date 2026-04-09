@@ -21,7 +21,6 @@ const TournamentCheck = () => {
         return <PageLoader />;
     }
 
-    console.log(tournament);
     return (
         <div>
             <Header h1={'Gestion Compétition'} p={'Admin'} />

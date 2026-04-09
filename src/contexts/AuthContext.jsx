@@ -87,7 +87,6 @@ const AuthContextProvider = ({ children }) => {
             localStorage.setItem("token", receivedToken);
             localStorage.setItem(USER_INFOS, JSON.stringify(user));
 
-            console.log(user)
 
             setToken(receivedToken);
             setUserId(user.userId);

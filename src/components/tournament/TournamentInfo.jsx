@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import InfoRow from "./utils/InfoRow.jsx";
 import { useAuthContext } from "../../contexts/AuthContext.jsx";
-import { API_ROOT } from "../../constants/apiConstants.js";
+import {API_ROOT, API_URL} from "../../constants/apiConstants.js";
 import axios from "axios";
 import ButtonLoader from "../loader/ButtonLoader.jsx";
 import RegisterTeamModal from "./register/RegisterTeamModal.jsx";
+import {useDispatch} from "react-redux";
+import {fetchTournamentRegistrations, updateTournamentStatus} from "../../store/tournament/tournamentSlice.jsx";
 
 const StatusBadge = ({ status }) => {
     const styles = {
@@ -30,40 +32,41 @@ const StatusBadge = ({ status }) => {
     );
 };
 
-const TournamentInfo = ({ tournament, onStatusChange }) => {
-    const { roles, token } = useAuthContext();
-    const isPresident = roles?.includes('ROLE_PRESIDENT') || roles?.includes('ROLE_ADMIN');
+const TournamentInfo = ({ tournament }) => {
+    const dispatch = useDispatch();
+    const { roles } = useAuthContext();
     const isAdmin = roles?.includes('ROLE_ADMIN');
-    const [isLoading, setIsLoading] = useState(false);
+    const isPresident = roles?.includes('ROLE_PRESIDENT');
     const [showRegisterModal, setShowRegisterModal] = useState(false);
 
+    const [isLoading, setIsLoading] = useState(false);
+    const [registrations, setRegistrations] = useState([]);
+
+    // 1. Gestion du statut via le Slice
     const handleStatusChange = async (newStatus) => {
         setIsLoading(true);
         try {
-            await axios.patch(`${API_ROOT}/api/tournaments/${tournament.id}`, {
-                status: newStatus,
-            }, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/merge-patch+json',
-                }
-            });
-            if (onStatusChange) onStatusChange();
-        } catch (err) {
-            console.error('Erreur changement statut:', err.response?.data);
+            await dispatch(updateTournamentStatus(tournament.id, newStatus));
+            // Plus besoin de onStatusChange() manuel si le slice met à jour le state global
         } finally {
             setIsLoading(false);
         }
     };
 
+
     const fmt = (dateStr) =>
         new Date(dateStr).toLocaleDateString('fr-FR', {
             day: 'numeric', month: 'long', year: 'numeric'
+
         });
 
-    const registrationsCount = tournament.tournamentRegistrations?.length ?? 0;
+
+    const  registrationsCount= tournament?.tournamentRegistrations.filter((r) => r.status !== 'refusee').length ?? 0;
+
     const placesLeft = Math.max(0, 16 - registrationsCount);
     const fillPercent = Math.min(100, (registrationsCount / 16) * 100);
+
+
 
     return (
         <div className="space-y-4">

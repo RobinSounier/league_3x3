@@ -1,69 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import { API_URL } from '../../constants/apiConstants.js';
+import React, { useMemo } from 'react';
+import { useDispatch } from "react-redux";
 import RegistrationCard from "../card/RegistrationCard.jsx";
-import {useAuthContext} from "../../contexts/AuthContext.jsx";
-import {useDispatch, useSelector} from "react-redux";
-import {fetchClubByIri} from "../../store/Club/ClubSlice.jsx";
-import {fetchTournamentDetails} from "../../store/tournament/tournamentSlice.jsx";
+import { fetchTournamentDetails } from "../../store/tournament/tournamentSlice.jsx";
 
 const TOTAL_SLOTS = 16;
 
-
-const TournamentRegistrations = ({ tournament, registrationIds }) => {
-    const [registrations, setRegistrations] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [isOwner, setIsOwner] = useState(false);
-    const {clubId} = useAuthContext();
-    const {currentClub} = useSelector((state) => state.club);
+const TournamentRegistrations = ({ tournament }) => {
     const dispatch = useDispatch();
 
-    useEffect(() => {
-        if (tournament?.organizerClub) {
-            void dispatch(fetchClubByIri(tournament.organizerClub));
-        }
-    }, [dispatch, tournament?.organizerClub]);
+    // On récupère les inscriptions directement depuis l'objet tournoi
+    // Elles sont déjà filtrées et triées par ton PHP !
+    const registrations = tournament.tournamentRegistrations || [];
 
-    useEffect(() => {
-        if (currentClub?.id && clubId) {
-            setIsOwner(currentClub.id === clubId);
-        }
-    }, [currentClub, clubId]);
+    // On rafraîchit TOUT le tournoi quand un statut change
+    const handleStatusChange = () => {
+        dispatch(fetchTournamentDetails(tournament.id));
+    };
 
-    useEffect(() => {
-        if (!registrationIds?.length) {
-            setLoading(false);
-            return;
-        }
-
-        const token = localStorage.getItem('token');
-
-        const fetchAll = async () => {
-            try {
-                const results = await Promise.all(
-                    registrationIds.map((iri) => {
-                        // iri = "/api/tournament_registrations/1" → on extrait l'id
-                        const id = iri.split('/').pop();
-                        return axios.get(`${API_URL}/tournament_registrations/${id}`, {
-                            headers: { Authorization: `Bearer ${token}` }
-                        }).then(r => r.data);
-                    })
-                );
-                setRegistrations(results);
-            } catch (err) {
-                console.error('Erreur chargement inscriptions:', err);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchAll();
-    }, [registrationIds]);
-
-    // On construit un tableau de 16 slots
-    const slots = Array.from({ length: TOTAL_SLOTS }, (_, i) => registrations[i] ?? null);
-
-
+    const slots = useMemo(() => {
+        // Le filtrage 'refusee' est déjà fait par le PHP, mais on assure ici
+        const active = registrations.filter(r => r.status !== 'refusee');
+        return Array.from({ length: TOTAL_SLOTS }, (_, i) => active[i] ?? null);
+    }, [registrations]);
 
     return (
         <div className="bg-zinc-900 rounded-2xl p-5 border border-zinc-800">
@@ -72,30 +30,23 @@ const TournamentRegistrations = ({ tournament, registrationIds }) => {
                     Équipes inscrites
                 </h2>
                 <span className="text-zinc-400 text-sm font-mono">
-                    {registrations.length}
-                    <span className="text-zinc-600">/16</span>
+                    {registrations.filter(r => r.status === 'validee').length}
+                    <span className="text-zinc-600">/{TOTAL_SLOTS}</span>
                 </span>
             </div>
 
-            {loading ? (
-                <div className="space-y-2">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className="h-12 rounded-xl bg-zinc-800 animate-pulse" />
-                    ))}
-                </div>
-            ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {slots.map((reg, i) => (
-                        <RegistrationCard
-                            key={i}
-                            registration={reg}
-                            index={i}
-                            isOwner={isOwner}
-                            onStatusChange={() => dispatch(fetchTournamentDetails(tournament.id))}
-                        />
-                    ))}
-                </div>
-            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {slots.map((reg, i) => (
+                    <RegistrationCard
+                        key={reg?.id || `empty-${i}`}
+                        registration={reg}
+                        index={i}
+                        // On passe isOwner si besoin, ou on le calcule dans le parent
+                        isOwner={true}
+                        onStatusChange={handleStatusChange}
+                    />
+                ))}
+            </div>
         </div>
     );
 };

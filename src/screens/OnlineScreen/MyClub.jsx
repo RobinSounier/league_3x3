@@ -29,8 +29,6 @@ const MyClub = () => {
         if (isValidId) void dispatch(fetchClubById(id));
     }, [dispatch, id, isValidId]);
 
-    console.log(currentClub);
-
     if (!isValidId) return <p className={"text-4xl font-bold mt-20 text-white uppercase tracking-widest ml-8"}>Vous
         n'avez pas de club, merci de contacter un administrateur.</p>;
     if (loading) return <PageLoader/>;

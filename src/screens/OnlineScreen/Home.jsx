@@ -7,7 +7,7 @@ import PlayerHomeLeaderboard from "../../components/leaderboard/PlayerHomeLeader
 const Home = () => {
     return (
         <div>
-            <Header p={'Acceuil'} h1={'Acceuil'} />
+            <Header p={'Accueil'} h1={'Accueil'} />
             <MyCarousel />
             <h1 className='text-4xl font-bold mt-20 text-white uppercase tracking-widest ml-8'>
                 Actualité
