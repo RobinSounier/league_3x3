@@ -15,7 +15,8 @@ const tournamentSlice = createSlice({
         searchTeam: [],
         pendingTournaments: [],
         registrations: [],
-        loadingRegistrations: false
+        loadingRegistrations: false,
+        tournamentRegistration: []
 
     },
     reducers: {
@@ -24,6 +25,9 @@ const tournamentSlice = createSlice({
         },
         setTournament(state, action) {
             state.tournament = action.payload.member;
+        },
+        setTournamentRegistration(state, action) {
+            state.tournamentRegistration = action.payload;
         },
         setTournamentDetails(state, action) {
             state.tournamentDetails = action.payload;
@@ -52,7 +56,7 @@ const tournamentSlice = createSlice({
     }
 })
 
-export const { setLoading, setTournamentDetails, setTournament, setSearchClub, setSearchPlayer, setSearchTeam, setSearchTournament, setPendingTournaments, setRegistrations, setLoadingRegistrations} = tournamentSlice.actions;
+export const { setLoading, setTournamentDetails, setTournament, setSearchClub, setSearchPlayer, setSearchTeam, setSearchTournament, setPendingTournaments, setRegistrations, setLoadingRegistrations, setTournamentRegistration} = tournamentSlice.actions;
 
 export const fetchTournamentOpen = () => async (dispatch) => {
     try {
@@ -69,8 +73,32 @@ export const fetchTournamentOpen = () => async (dispatch) => {
                 Authorization: `Bearer ${token}`
             }
         });
-
         dispatch(setTournament(response.data));
+    } catch (error) {
+        console.log('erreur lors de la récuperation des tournois', error);
+
+    } finally {
+        dispatch(setLoading(false));
+    }
+}
+
+
+export const fetchTournamentRegistration = () => async (dispatch) => {
+    try {
+        dispatch(setLoading(true));
+
+        const token = localStorage.getItem('token');
+
+        const response = await axios.get(`${API_URL}/custom/tournaments/registered`, {
+            params: {
+                page: 1,
+                'status[]': ['ouvert', 'valide']
+            },
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        dispatch(setTournamentRegistration(response.data));
     } catch (error) {
         console.log('erreur lors de la récuperation des tournois', error);
 

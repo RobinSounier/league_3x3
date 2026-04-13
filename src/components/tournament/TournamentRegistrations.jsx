@@ -5,7 +5,7 @@ import { fetchTournamentDetails } from "../../store/tournament/tournamentSlice.j
 
 const TOTAL_SLOTS = 16;
 
-const TournamentRegistrations = ({ tournament }) => {
+const TournamentRegistrations = ({ tournament, isOwner }) => {
     const dispatch = useDispatch();
 
     // On récupère les inscriptions directement depuis l'objet tournoi
@@ -42,7 +42,7 @@ const TournamentRegistrations = ({ tournament }) => {
                         registration={reg}
                         index={i}
                         // On passe isOwner si besoin, ou on le calcule dans le parent
-                        isOwner={true}
+                        isOwner={isOwner}
                         onStatusChange={handleStatusChange}
                     />
                 ))}

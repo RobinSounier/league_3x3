@@ -14,6 +14,7 @@ const Tournament = () => {
 
     }, [dispatch]);
 
+
     if (loading) return <PageLoader />;
 
     return (

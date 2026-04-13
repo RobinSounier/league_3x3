@@ -65,3 +65,35 @@ export const dataAdminTournamentNav = [
     {title: "Gestion Compétition", path: "/admin/tournamentCheck", icon: FaTrophy},
     {title: "Gestion Inscription", path: "/admin/tournamentRegistration", icon: IoFolderOpen},
 ]
+
+// ── Config ──────────────────────────────────────────────────────────────
+
+export const STAT_CARDS = [
+    { key: 'pointsScored',       label: 'Points',         icon: '', color: 'green' },
+    { key: 'matchesPlayed',      label: 'Matchs joués',   icon: '', color: 'blue' },
+    { key: 'wins',               label: 'Victoires',      icon: '', color: 'yellow' },
+    { key: 'losses',             label: 'Défaites',       icon: '', color: 'red' },
+];
+
+export const SHOOTING_FIELDS = [
+    { made: 'twoPointsMade',      att: 'twoPointsAttempted',      label: '2 Points' },
+    { made: 'onePointsMade',      att: 'onePointsAttempted',      label: '1 Point' },
+    { made: 'freeThrowsMade',     att: 'freeThrowsAttempted',     label: 'Lancers francs' },
+];
+
+export const GAME_FIELDS = [
+    { key: 'rebounds',       label: 'Rebonds',        icon: '' },
+    { key: 'assists',        label: 'Passes déc.',    icon: '' },
+    { key: 'steals',         label: 'Interceptions',  icon: '' },
+    { key: 'blocks',         label: 'Contres',        icon: '' },
+    { key: 'foulsCommitted', label: 'Fautes comm.',   icon: '' },
+    { key: 'foulsReceived',  label: 'Fautes reçues',  icon: '' },
+];
+
+export const COLORS = {
+    green:  'bg-green-500/10 border-green-500/20 text-green-400',
+    blue:   'bg-blue-500/10 border-blue-500/20 text-blue-400',
+    yellow: 'bg-yellow-500/10 border-yellow-500/20 text-yellow-400',
+    red:    'bg-red-500/10 border-red-500/20 text-red-400',
+};
+

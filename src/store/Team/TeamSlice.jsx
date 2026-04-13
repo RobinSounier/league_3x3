@@ -55,7 +55,6 @@ export const fetchTeamsByIri = (iri) => async (dispatch) => {
         const response = await axios.get(`${API_URL}${path}`, {
             headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
         });
-        console.log('Team data:', response.data);
         dispatch(addTeam(response.data));
     } catch (error) {
         console.error('Erreur fetchTeamsByIri', error);

@@ -103,6 +103,7 @@ const TournamentDetail = () => {
 
                         {/* Équipes inscrites */}
                         <TournamentRegistrations
+                            isOwner={isOwner}
                             tournament={tournamentDetails}
                             registrationIds={tournamentDetails.tournamentRegistrations ?? []
                         }

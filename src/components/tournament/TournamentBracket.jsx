@@ -5,6 +5,7 @@ import { fetchGamesByTournament, generateBracket, updateGameScore } from '../../
 import ButtonLoader from '../loader/ButtonLoader.jsx';
 import ScoreModal from "./utils/ScoreModal.jsx";
 import MatchCard from "./utils/MatchCard.jsx";
+import {submitPlayerStats} from "../../store/PlayerStat/playerStatSlice.jsx";
 
 const ROUNDS = [
     { key: 'huitieme', label: 'Huitièmes', count: 8 },
@@ -19,7 +20,6 @@ const TournamentBracket = ({ tournament, isOwner }) => {
     const [selectedGame, setSelectedGame] = useState(null);
     const [generateError, setGenerateError] = useState('');
 
-    // 1. Chargement des matchs
     useEffect(() => {
         if (tournament?.id) {
             dispatch(fetchGamesByTournament(tournament.id));
@@ -29,7 +29,6 @@ const TournamentBracket = ({ tournament, isOwner }) => {
     const getTeamFromIri = (iri) => {
         if (!iri || !tournament?.tournamentRegistrations) return null;
 
-        // On cherche dans les inscriptions si l'ID correspond à la fin de l'IRI
         const registration = tournament.tournamentRegistrations.find(reg => {
             const teamId = reg.team?.id?.toString();
             return iri.endsWith(`/${teamId}`);
@@ -49,10 +48,13 @@ const TournamentBracket = ({ tournament, isOwner }) => {
 
     const handleScoreSubmit = async (gameId, scoreHome, scoreAway, scheduledAt) => {
         await dispatch(updateGameScore(gameId, scoreHome, scoreAway, scheduledAt, tournament.id));
-        setSelectedGame(null); // On ferme la modale après succès
+        setSelectedGame(null);
     };
 
-    // 3. Organisation des matchs par round
+    const handleSubmitStats = async (statData) => {
+        await dispatch(submitPlayerStats(statData));
+    };
+
     const gamesByRound = useMemo(() => {
         const organized = {};
         ROUNDS.forEach(({ key }) => {
@@ -72,7 +74,6 @@ const TournamentBracket = ({ tournament, isOwner }) => {
     }
 
 
-    // Pas de matchs → proposer la génération
     if (games.length === 0) {
         return (
             <div className="bg-zinc-900 rounded-2xl p-6 border border-zinc-800 text-center">
@@ -138,8 +139,9 @@ const TournamentBracket = ({ tournament, isOwner }) => {
             {selectedGame && (
                 <ScoreModal
                     game={selectedGame}
-                    onClose={() => setSelectedGame(null)}
                     onSubmit={handleScoreSubmit}
+                    onSubmitStats={handleSubmitStats}
+                    onClose={() => setSelectedGame(null)}
                     teamHomeName={getTeamFromIri(selectedGame.teamHome)?.name}
                     teamAwayName={getTeamFromIri(selectedGame.teamAway)?.name}
                 />

@@ -18,8 +18,10 @@ import ClubDetail from "../screens/OnlineScreen/ClubDetail.jsx";
 import TournamentCheck from "../screens/OnlineScreen/Admin/TournamentCheck.jsx"
 import TournamentRegistration from "../screens/OnlineScreen/Admin/TournamentRegistration.jsx"
 import RegisterWithToken from "../screens/OfflineScreen/RegisterWithToken.jsx";
+import PlayerStats from "../screens/OnlineScreen/PlayerStats.jsx";
 
 // Route protégée - authentification
+// eslint-disable-next-line react-refresh/only-export-components
 const PrivateRoute = () => {
     const { isAuthenticated, loading } = useAuthContext();
     if (loading) return <PageLoader />;
@@ -27,12 +29,14 @@ const PrivateRoute = () => {
 };
 
 // Route protégée - président/admin seulement
+// eslint-disable-next-line react-refresh/only-export-components
 const PresidentRoute = () => {
     const { roles } = useAuthContext();
     const isPresident = roles?.includes('ROLE_PRESIDENT') || roles?.includes('ROLE_ADMIN');
     return isPresident ? <Outlet /> : <Navigate to="/" replace />;
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 const AdminRoute = () => {
     const { roles } = useAuthContext();
     const isAdmin = roles?.includes('ROLE_ADMIN');
@@ -81,6 +85,7 @@ const router = createBrowserRouter([
                     { path: "/club/:slug", element: <ClubDetail /> },
                     { path: "/MyClub/:id", element: <MyClub /> },
                     { path: "/tournament-map", element: <TournamentsMap /> },
+                    { path: "/playerStat/:id", element: <PlayerStats/>},
 
                     // Routes président seulement
                     {

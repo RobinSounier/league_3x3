@@ -1,30 +1,33 @@
-import React, {useEffect} from 'react';
+import React from 'react';
+import { useNavigate } from 'react-router-dom'; // Import pour la navigation
 import { AVATAR_URL } from '../../constants/apiConstants.js';
-import {useSelector, useDispatch} from "react-redux";
-import {fetchPlayerById} from "../../store/Player/PlayerSlice.jsx";
 
 const PlayerCard = ({ data }) => {
+    const navigate = useNavigate(); // Initialisation du hook
 
     const initials = `${data.firstName?.[0] ?? ''}${data.lastName?.[0] ?? ''}`.toUpperCase();
-    const team = data.teams?.[0];
 
-    const { player, loading } = useSelector((state) => state.player);
-    const dispatch = useDispatch();
-    useEffect(() => {
-        dispatch(fetchPlayerById(data.id))
-    }, [dispatch, data.id]);
+    // On récupère le nom de l'équipe soit dans data, soit dans le store si nécessaire
+    // Note : Il est préférable de passer le nom de l'équipe directement dans "data"
+    // pour éviter de multiplier les appels API dans le useEffect d'une carte.
+    const teamName = data.teams?.[0]?.name || data.member?.[0]?.name || "Sans équipe";
 
-
+    const handleCardClick = () => {
+        // Redirection vers la page stats (adapte le chemin selon tes routes)
+        // On peut aussi passer l'ID dans l'URL si besoin : `/stats/${data.id}`
+        navigate(`/playerStat/${data.id}`);
+    };
 
     return (
-        <div className=" ml-6 relative w-auto rounded-2xl overflow-hidden bg-[#18191a] border border-white/10 shadow-lg hover:-translate-y-1transition-all duration-200 cursor-pointer">
-
+        <div
+            onClick={handleCardClick}
+            className="ml-6 relative w-auto rounded-2xl overflow-hidden bg-[#18191a] border border-white/10 shadow-lg hover:-translate-y-1 hover:border-blue-500/50 transition-all duration-200 cursor-pointer group"
+        >
             {/* Barre accent top */}
-            <div className="h-0.5 w-full bg-[#695cfe]" />
+            <div className="h-0.5 w-full bg-[#695cfe] group-hover:bg-blue-400 transition-colors" />
 
             {/* Avatar + Nom */}
             <div className="flex items-center px-4 pt-5 pb-3 gap-3">
-
                 {/* Avatar */}
                 <div className="w-16 h-16 rounded-full border-2 border-white/10 overflow-hidden bg-[#695cfe] flex items-center justify-center shadow-md shadow-blue-500/30 shrink-0">
                     {data.avatarUrl ? (
@@ -41,7 +44,7 @@ const PlayerCard = ({ data }) => {
                 </div>
 
                 {/* Nom */}
-                <div className="text-center">
+                <div className="flex flex-col">
                     <p className="text-white font-bold text-sm uppercase leading-tight tracking-wide">
                         {data.firstName}{' '}
                         <span className="text-blue-400">{data.lastName}</span>
@@ -69,12 +72,10 @@ const PlayerCard = ({ data }) => {
                 <div className="overflow-hidden">
                     <p className="text-white/30 text-[9px] uppercase tracking-widest">Équipe</p>
                     <p className="text-white/70 text-xs font-medium truncate">
-                        {player.member[0].name}
-
+                        {teamName}
                     </p>
                 </div>
             </div>
-
         </div>
     );
 };

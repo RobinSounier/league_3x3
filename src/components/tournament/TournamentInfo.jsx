@@ -162,7 +162,7 @@ const TournamentInfo = ({ tournament }) => {
                 <RegisterTeamModal
                     tournament={tournament}
                     onClose={() => setShowRegisterModal(false)}
-                    onRegistered={onStatusChange}
+                    onRegistered={handleStatusChange}
                 />
             )}
         </div>

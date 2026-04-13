@@ -2,7 +2,6 @@ import React from 'react';
 import Header from "../../components/UI/Header.jsx";
 import MyCarousel from '../../components/carousel/MyCarousel.jsx';
 import NewsCard from "../../components/card/NewsCard.jsx";
-import PlayerHomeLeaderboard from "../../components/leaderboard/PlayerHomeLeaderboard.jsx";
 
 const Home = () => {
     return (

@@ -1,62 +1,68 @@
-import { createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
-import { API_URL } from "../../constants/apiConstants.js";
+import { createSlice } from '@reduxjs/toolkit';
+import axios from 'axios';
+import { API_URL } from '../../constants/apiConstants';
 
-const winRate = (wins, matchesPlayed) => {
-    if (!matchesPlayed || matchesPlayed === 0) return 0;
-    return (wins / matchesPlayed) * 100;
-};
-
-const playerStatsSlice = createSlice({
-    name: "playerStats",
+const playerStatSlice = createSlice({
+    name: 'playerStat',
     initialState: {
+        stats: [],
         loading: false,
         error: null,
-        playerStats: [],
-        ranked: [],
     },
     reducers: {
-        setLoading(state, action) {
+        setLoading: (state, action) => {
             state.loading = action.payload;
         },
-        setError(state, action) {
+        setStats: (state, action) => {
+            state.stats = action.payload.member;
+        },
+        setError: (state, action) => {
             state.error = action.payload;
         },
-        setPlayerStats(state, action) {
-            const members = action.payload?.member ?? action.payload?.['hydra:member'] ?? [];
-            state.playerStats = members;
-
-            // Tri par winRate décroissant
-            state.ranked = [...members].sort((a, b) =>
-                winRate(b.wins, b.matchesPlayed) - winRate(a.wins, a.matchesPlayed)
-            );
-        },
-    }
+    },
 });
 
-export const { setLoading, setError, setPlayerStats } = playerStatsSlice.actions;
+export const { setLoading, setStats, setError } = playerStatSlice.actions;
 
-export const fetchPlayerStats = () => async (dispatch) => {
+export const fetchPlayerStats = (id) => async (dispatch) => {
     try {
         dispatch(setLoading(true));
         dispatch(setError(null));
-        const response = await axios.get(`${API_URL}/player_stats?pagination=false`, {
-            headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+
+        const token = localStorage.getItem('token');
+        const response = await axios.get(`${API_URL}/player_stats?page=1&user=${id}`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
         });
-        dispatch(setPlayerStats(response.data));
+
+        dispatch(setStats(response.data));
     } catch (error) {
-        console.error('Error fetching player stats', error);
-        dispatch(setError(error.message));
+        console.error('Erreur lors de la récupération des stats', error);
+        dispatch(setError(error.response?.data?.message || 'Erreur'));
     } finally {
         dispatch(setLoading(false));
     }
 };
 
-// Sélecteurs
-export const selectPlayerStats = (state) => state.playerStats.playerStats;
-export const selectRanked = (state) => state.playerStats.ranked;
-export const selectTopN = (n) => (state) => state.playerStats.ranked.slice(0, n);
-export const selectLoading = (state) => state.playerStats.loading;
-export const selectError = (state) => state.playerStats.error;
+export const submitPlayerStats = (statData) => async (dispatch) => {
+    try {
+        // On ne met pas forcément loading à true ici car c'est géré par la modale
+        const token = localStorage.getItem('token');
 
-export default playerStatsSlice.reducer;
+        const response = await axios.post(`${API_URL}/player_stats`, statData, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/ld+json',
+            },
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Erreur lors de l’envoi des stats', error);
+        // On renvoie l'erreur pour que le composant puisse l'afficher
+        throw error;
+    }
+};
+
+export default playerStatSlice.reducer;

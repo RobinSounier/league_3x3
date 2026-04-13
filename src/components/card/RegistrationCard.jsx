@@ -39,6 +39,7 @@ const RegistrationCard = ({ registration, index, isOwner, onStatusChange }) => {
         }
     };
 
+
     return (
         <div className="group relative flex items-center gap-3 p-3 rounded-xl bg-zinc-800/50 border border-zinc-700/50 hover:border-orange-500/30 transition-colors duration-200">
             <div className="w-8 h-8 rounded-lg bg-orange-500/20 flex items-center justify-center text-orange-400 text-xs font-bold shrink-0">

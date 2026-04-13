@@ -80,7 +80,21 @@ const TabButton = ({ active, onClick, children, accent }) => (
     </button>
 );
 
-// ─── Main Modal ──────────────────────────────────────────────────────
+const getPlayerKey = (player) => {
+    if (!player) return null;
+
+    if (typeof player === 'string') {
+        return player;
+    }
+    const id = player['@id'] || player.id;
+
+    if (id === undefined || id === null) {
+        return `unknown-${Math.random()}`;
+    }
+
+    return id.toString();
+};
+
 const ScoreModal = ({ game, onClose, onSubmit, onSubmitStats, teamHomeName, teamAwayName }) => {
     const [scoreHome, setScoreHome] = useState(game.scoreHome ?? '');
     const [scoreAway, setScoreAway] = useState(game.scoreAway ?? '');
@@ -102,7 +116,6 @@ const ScoreModal = ({ game, onClose, onSubmit, onSubmitStats, teamHomeName, team
         if (game.teamAway) dispatch(fetchTeamsByIri(game.teamAway));
     }, [dispatch, game.teamHome, game.teamAway]);
 
-    // ── Retrouver les joueurs par équipe via l'IRI (@id) ──
     const homePlayers = useMemo(() => {
         if (!teams || !game.teamHome) return [];
         const team = teams.find(t => t['@id'] === game.teamHome);
@@ -119,14 +132,17 @@ const ScoreModal = ({ game, onClose, onSubmit, onSubmitStats, teamHomeName, team
 
     const currentPlayers = activeTeamTab === 'home' ? homePlayers : awayPlayers;
 
-    const getPlayerStats = (playerId) =>
-        playerStats[playerId] ?? defaultStats();
+    const getPlayerStats = (player) => {
+        const key = getPlayerKey(player);
+        return playerStats[key] ?? defaultStats();
+    };
 
-    const updatePlayerStat = (playerId, key, value) => {
+    const updatePlayerStat = (player, key, value) => {
+        const pKey = getPlayerKey(player);
         setPlayerStats(prev => ({
             ...prev,
-            [playerId]: {
-                ...getPlayerStats(playerId),
+            [pKey]: {
+                ...(prev[pKey] ?? defaultStats()),
                 [key]: value,
             },
         }));
@@ -152,17 +168,42 @@ const ScoreModal = ({ game, onClose, onSubmit, onSubmitStats, teamHomeName, team
             return;
         }
 
+        // --- Logique de détermination du gagnant ---
+        const winnerSide = home > away ? 'home' : 'away';
+
+
+
         setIsLoading(true);
         try {
             await onSubmit(game.id, home, away);
 
-            if (onSubmitStats && Object.keys(playerStats).length > 0) {
-                const statsPayload = Object.entries(playerStats).map(([playerId, stats]) => ({
-                    playerId,
-                    pointsScored: computePoints(stats),
-                    ...stats,
-                }));
-                await onSubmitStats(game.id, statsPayload);
+            if (Object.keys(playerStats).length > 0) {
+                const statsPayload = Object.entries(playerStats).map(([playerKey, stats]) => {
+
+                    const userIri = playerKey.startsWith('/api/')
+                        ? playerKey
+                        : `/api/users/${playerKey}`;
+
+                    const isHomePlayer = homePlayers.some(p => getPlayerKey(p) === playerKey);
+                    const playerSide = isHomePlayer ? 'home' : 'away';
+
+                    const hasWon = playerSide === winnerSide;
+
+                    return {
+                        user: userIri,
+                        tournament: typeof game.tournament === 'string' ? game.tournament : game.tournament?.['@id'] || game.tournament?.id,
+                        category: typeof game.category === 'string' ? game.category : game.category?.['@id'] || game.category?.id,
+                        pointsScored: computePoints(stats),
+                        matchesPlayed: 1,
+                        wins: hasWon ? 1 : 0,
+                        losses: hasWon ? 0 : 1,
+                        ...stats,
+                    };
+                });
+
+                for (const stat of statsPayload) {
+                    await onSubmitStats(stat);
+                }
             }
 
             onClose();
@@ -174,14 +215,14 @@ const ScoreModal = ({ game, onClose, onSubmit, onSubmitStats, teamHomeName, team
     };
 
 
-    // ─── Render ──────────────────────────────────────────────────────
+
     return (
         <div
             className="fixed inset-0 z-9999 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
             onClick={onClose}
         >
             <div
-                className="w-full max-w-lg bg-[#0a0a0a] border border-white/10 rounded-2xl shadow-2xl flex flex-col max-h-[90vh]"
+                className="w-full max-w-[90vw] bg-[#0a0a0a] border border-white/10 rounded-2xl shadow-2xl flex flex-col max-h-[90vh]"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* ── Header ── */}
@@ -243,7 +284,6 @@ const ScoreModal = ({ game, onClose, onSubmit, onSubmitStats, teamHomeName, team
                     </button>
                 </div>
 
-                {/* ── Stats section (collapsible + scrollable) ── */}
                 {showStats && (
                     <div className="flex-1 overflow-hidden flex flex-col border-t border-white/5 mx-6">
                         {/* Team tabs */}
@@ -272,12 +312,15 @@ const ScoreModal = ({ game, onClose, onSubmit, onSubmitStats, teamHomeName, team
                                 </p>
                             ) : (
                                 currentPlayers.map((player) => {
-                                    const pid = player.id ?? player['@id'];
+                                    // CORRECTION ICI : pid défini AVANT pName
+                                    const pid = getPlayerKey(player);
+
                                     const pName = player.firstName
                                         ? `${player.firstName} ${player.lastName ?? ''}`
                                         : player.username ?? `Joueur #${pid}`;
+
                                     const isActive = activePlayerId === pid;
-                                    const pStats = getPlayerStats(pid);
+                                    const pStats = getPlayerStats(player);
                                     const pts = computePoints(pStats);
 
                                     return (
@@ -288,7 +331,7 @@ const ScoreModal = ({ game, onClose, onSubmit, onSubmitStats, teamHomeName, team
                                                 onClick={() => setActivePlayerId(isActive ? null : pid)}
                                                 className={`
                                                     w-full flex items-center justify-between px-3 py-2.5 text-left transition-all
-                                                    ${isActive ? 'bg-white/5' : 'hover:bg-white/[0.03]'}
+                                                    ${isActive ? 'bg-white/5' : 'hover:bg-white/3'}
                                                 `}
                                             >
                                                 <div className="flex items-center gap-2">
@@ -316,7 +359,7 @@ const ScoreModal = ({ game, onClose, onSubmit, onSubmitStats, teamHomeName, team
 
                                             {/* Stat fields (expanded) */}
                                             {isActive && (
-                                                <div className="px-3 pb-3 pt-1 space-y-4 bg-white/[0.02] border-t border-white/5">
+                                                <div className="px-3 pb-3 pt-1 space-y-4 bg-white/2 border-t border-white/5">
                                                     {STAT_SECTIONS.map((section) => (
                                                         <div key={section.label}>
                                                             <p className="text-[10px] font-semibold text-white/30 uppercase tracking-widest mb-2">
@@ -327,7 +370,7 @@ const ScoreModal = ({ game, onClose, onSubmit, onSubmitStats, teamHomeName, team
                                                                     <StatInput
                                                                         key={field.key}
                                                                         value={pStats[field.key]}
-                                                                        onChange={(v) => updatePlayerStat(pid, field.key, v)}
+                                                                        onChange={(v) => updatePlayerStat(player, field.key, v)}
                                                                         label={field.label}
                                                                         shortLabel={field.short}
                                                                     />
