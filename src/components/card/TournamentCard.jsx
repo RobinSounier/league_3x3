@@ -2,6 +2,7 @@ import React from 'react';
 import { CiImageOn } from "react-icons/ci";
 import { HiLocationMarker } from "react-icons/hi";
 import {Link} from "react-router-dom";
+import {API_ROOT} from "../../constants/apiConstants.js";
 
 const statusConfig = {
     open: { label: "Ouvert", color: "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40" },
@@ -21,16 +22,16 @@ const TournamentCard = ({ data }) => {
 
                 {/* Subtle top accent line */}
                 <div
-                    className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent"/>
+                    className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-white/20 to-transparent"/>
 
                 <div className="flex items-stretch gap-0">
 
                     {/* Image / Placeholder */}
                     <div
-                        className="relative w-36 min-h-full flex-shrink-0 bg-[#141414] flex items-center justify-center border-r border-white/10 group-hover:border-white/20 transition-colors duration-300">
+                        className="relative w-36 min-h-full shrink-0 bg-[#141414] flex items-center justify-center border-r border-white/10 group-hover:border-white/20 transition-colors duration-300">
                         {data.posterUrl ? (
                             <img
-                                src={data.posterUrl}
+                                src={`${API_ROOT}${data.posterUrl}`}
                                 alt={data.name}
                                 className="w-full h-full object-cover"
                             />

@@ -11,7 +11,6 @@ import TournamentInfo from '../../components/tournament/TournamentInfo.jsx';
 import TournamentRegistrations from '../../components/tournament/TournamentRegistrations.jsx';
 import {useAuthContext} from "../../contexts/AuthContext.jsx";
 import TournamentBracket from "../../components/tournament/TournamentBracket.jsx";
-import {fetchClubByIri} from "../../store/Club/ClubSlice.jsx";
 
 const TournamentDetail = () => {
     const dispatch = useDispatch();
@@ -27,15 +26,14 @@ const TournamentDetail = () => {
         dispatch(fetchTournamentDetails(id));
     }, [dispatch, id]);
 
-    const idClub = parseInt(tournamentDetails?.organizerClub.split('/').pop());
-
+    // organizerClub est maintenant un objet, plus un IRI string
+    const tournamentClubId = tournamentDetails?.organizerClub?.id;
 
     useEffect(() => {
-        if (idClub && clubId) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
-            setIsOwner(clubId === idClub);
+        if (tournamentClubId && clubId) {
+            setIsOwner(clubId === tournamentClubId);
         }
-    }, [clubId, idClub]);
+    }, [clubId, tournamentClubId]);
 
     useEffect(() => {
         if (!loading && tournamentDetails) {

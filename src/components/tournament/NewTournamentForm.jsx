@@ -15,7 +15,6 @@ const NewTournamentForm = () => {
     const { token, clubId } = useAuthContext();
     const { categories } = useSelector((state) => state.category);
 
-
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [address, setAddress] = useState('');
@@ -31,30 +30,29 @@ const NewTournamentForm = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [longitude, setLongitude] = useState('');
     const [latitude, setLatitude] = useState('');
-
-    // Clubs du user pour le select organizerClub
-    const [clubs, setClubs] = useState([]);
-    const [selectedClubId, setSelectedClubId] = useState('');
+    const [image, setImage] = useState(null);
+    const [imagePreview, setImagePreview] = useState(null);
 
     useEffect(() => {
         if (categories.length === 0) dispatch(fetchCategories());
     }, [categories.length, dispatch]);
 
-    useEffect(() => {
-        const fetchClubs = async () => {
-            try {
-                const { data } = await axios.get(`${API_ROOT}/api/clubs`, {
-                    headers: { Authorization: `Bearer ${token}` }
-                });
-                const clubList = data['hydra:member'] || data.member || [];
-                setClubs(clubList);
-                if (clubList.length === 1) setSelectedClubId(clubList[0].id);
-            } catch (err) {
-                console.error('Erreur chargement clubs:', err);
-            }
-        };
-        fetchClubs();
-    }, [token]);
+    console.log(categories)
+
+
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setImage(file);
+            setImagePreview(URL.createObjectURL(file));
+        }
+    };
+
+    const removeImage = () => {
+        setImage(null);
+        if (imagePreview) URL.revokeObjectURL(imagePreview);
+        setImagePreview(null);
+    };
 
     const toggleCategory = (catId) => {
         setSelectedCategories((prev) =>
@@ -74,7 +72,7 @@ const NewTournamentForm = () => {
         setIsLoading(true);
 
         try {
-            if (!name || !address || !city || !postalCode || !startDate || !endDate || !registrationDeadline || !maxTeams ) {
+            if (!name || !address || !city || !postalCode || !startDate || !endDate || !registrationDeadline || !maxTeams) {
                 setErrorMessage('Veuillez remplir tous les champs obligatoires');
                 return;
             }
@@ -94,7 +92,21 @@ const NewTournamentForm = () => {
                 return;
             }
 
-            await axios.post(`${API_ROOT}/api/tournaments`, {
+            // Remplace le bloc "Si image, on utilise FormData" par :
+            let uploadedImageUrl = null;
+            if (image) {
+                const formData = new FormData();
+                formData.append('file', image);
+                const { data } = await axios.post(`${API_ROOT}/api/upload/image`, formData, {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'multipart/form-data',
+                    }
+                });
+                uploadedImageUrl = data.url;
+            }
+
+            const payload = {
                 name,
                 slug: slugify(name),
                 description: description || null,
@@ -111,7 +123,11 @@ const NewTournamentForm = () => {
                 status: 'en_attente',
                 contactEmail: contactEmail || null,
                 category: selectedCategories.map((id) => `/api/categories/${id}`),
-            }, {
+                posterUrl: uploadedImageUrl || null,
+            };
+
+
+            await axios.post(`${API_ROOT}/api/tournaments`, payload, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                     'Content-Type': 'application/ld+json',
@@ -120,6 +136,8 @@ const NewTournamentForm = () => {
 
             navigate('/tournaments');
         } catch (err) {
+            console.log('Erreur complète:', err.response);
+            console.log('Data:', err.response?.data);
             setErrorMessage(
                 err.response?.data?.['hydra:description'] ||
                 err.response?.data?.detail ||
@@ -154,6 +172,32 @@ const NewTournamentForm = () => {
                     <CustomInput label="Email de contact" type="email" placeholder="contact@exemple.com"
                                  state={contactEmail} callable={(e) => setContactEmail(e.target.value)} />
 
+                    {/* Upload image */}
+                    <div className="flex flex-col gap-1">
+                        <label className="text-sm text-white/60">Image du tournoi</label>
+                        {imagePreview ? (
+                            <div className="relative w-full h-40 rounded-lg overflow-hidden border border-white/10">
+                                <img src={imagePreview} alt="Aperçu" className="w-full h-full object-cover" />
+                                <button
+                                    type="button"
+                                    onClick={removeImage}
+                                    className="absolute top-2 right-2 bg-black/60 text-white/80 hover:text-white text-xs px-2 py-1 rounded-lg transition-colors"
+                                >
+                                    Supprimer
+                                </button>
+                            </div>
+                        ) : (
+                            <label className="flex flex-col items-center justify-center h-32 border border-dashed border-white/10 rounded-lg cursor-pointer hover:border-white/30 transition-colors">
+                                <span className="text-white/30 text-sm">Cliquez pour ajouter une image</span>
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleImageChange}
+                                    className="hidden"
+                                />
+                            </label>
+                        )}
+                    </div>
                 </div>
             </div>
 

@@ -14,7 +14,7 @@ const categorySlice = createSlice({
             state.loading = action.payload;
         },
         setCategories(state, action) {
-            state.categories = action.payload;
+            state.categories = action.payload.member;
         }
     }
 });
@@ -28,7 +28,7 @@ export const fetchCategories = () => async (dispatch) => {
         const response = await axios.get(`${API_ROOT}/api/categories`, {
             headers: { Authorization: `Bearer ${token}` }
         });
-        dispatch(setCategories(response.data.member));
+        dispatch(setCategories(response.data));
     } catch (error) {
         console.error('Erreur lors de la récupération des catégories', error);
     } finally {
